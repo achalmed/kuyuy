@@ -22,7 +22,7 @@ PAGINAS = Path(__file__).resolve().parents[1] / "paginas"
 
 EDITOR = Editor(
     id="videos", nombre="Editor de videos", prefijo="/api/videos", inicio="video.html",
-    paginas=("video.html", "estudio-tema.css", "estudio-iconos.js", "estudio-movil.js", "vendor/ffmpeg/"),
+    paginas=("video.html", "reels.html", "estudio-tema.css", "estudio-iconos.js", "estudio-movil.js", "estudio-anfitrion.js", "vendor/ffmpeg/"),
     rutas=COMUNES | VIDEO | {"GET api/proyectos-media", "GET api/proyecto-media", "POST api/proyecto-media"},
     carpeta=PAGINAS,
 )

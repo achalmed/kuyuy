@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Estudio · Video</title>
 <link rel="stylesheet" href="estudio-tema.css"><!-- tema único del estudio: tokens --est-* y componentes .est-* -->
+<script src="estudio-anfitrion.js"></script><!-- el tema del anfitrión (Qillqa): su paleta oscura, su tinta y su letra -->
 <script src="estudio-iconos.js"></script><!-- juego único de íconos de la interfaz: icono("nombre") -->
 <script src="estudio-movil.js" defer></script><!-- teléfono: paneles en cajones, cabecera deslizable -->
 <!--
@@ -61,9 +62,9 @@
   .medio img,.medio video{width:100%; height:100%; object-fit:cover; display:block; pointer-events:none;}
   .medio .ico-tipo{position:absolute; inset:0; display:grid; place-items:center; color:var(--est-texto-3);}
   .medio .ico-tipo .ico{width:28px; height:28px;}
-  .medio span{position:absolute; left:0; right:0; bottom:0; padding:2px 5px; font-size:10px; color:var(--est-texto);
+  .medio span{position:absolute; left:0; right:0; bottom:0; padding:2px 5px; font-size:var(--est-fs-xs); color:var(--est-texto);
     background:color-mix(in srgb,var(--est-sup-0) 78%,transparent); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
-  .medio b{position:absolute; top:3px; right:3px; font:var(--est-peso-fuerte) 10px/1 var(--est-fuente-mono);
+  .medio b{position:absolute; top:3px; right:3px; font:var(--est-peso-fuerte) var(--est-fs-xs)/1 var(--est-fuente-mono);
     padding:2px 4px; border-radius:var(--est-radio-sm); background:color-mix(in srgb,var(--est-sup-0) 78%,transparent);}
   .boton-bloque{width:100%; justify-content:flex-start; height:auto; min-height:var(--est-alto-control); padding:6px 10px;
     text-align:left; white-space:normal; line-height:1.3;}
@@ -79,13 +80,16 @@
   .miniatura-marca{aspect-ratio:1; background:var(--est-sup-1); border-radius:var(--est-radio-sm); overflow:hidden;
     border:1px solid var(--est-borde-control); cursor:pointer; position:relative;}
   .miniatura-marca img{width:100%; height:100%; object-fit:contain;}
-  .miniatura-marca span{position:absolute; left:0; right:0; bottom:0; font-size:10px; padding:2px 4px;
+  .miniatura-marca span{position:absolute; left:0; right:0; bottom:0; font-size:var(--est-fs-xs); padding:2px 4px;
     background:color-mix(in srgb,var(--est-sup-0) 78%,transparent);}
   .miniatura-marca:hover{border-color:var(--est-acento-linea);}
 
   /* ---------- línea de tiempo ---------- */
   #herr-linea{display:flex; align-items:center; gap:2px; padding:3px var(--est-esp-2); border-bottom:1px solid var(--est-borde); flex:none;}
   #herr-linea input[type=range]{width:120px;}
+  /* el tema común deja el deslizador en 18 px de alto: a 24 px (Fitts y WCAG 2.5.8, 2026-11-15; el zoom de la línea
+     de tiempo y los del inspector) */
+  input[type=range]{height:24px;}
   #tl-scroll{flex:1; overflow:auto; position:relative; min-height:0;}
   #tl-interior{position:relative; min-width:100%;}
   #tl-regla{position:sticky; top:0; z-index:8; height:24px; display:flex; background:var(--est-sup-2); border-bottom:1px solid var(--est-borde);}
@@ -141,7 +145,7 @@
 </head>
 <body data-movil-izq="#izq" data-movil-der="#der">
 <header class="est-cabecera">
-  <div class="est-cabecera__titulo">Video <span class="est-cabecera__sub" id="nombre-proyecto">Sin título</span></div>
+  <div class="est-cabecera__titulo est-cabecera__titulo--proyecto"><span class="est-cabecera__nombre">Video</span> <span class="est-cabecera__sub" id="nombre-proyecto">Sin título</span></div>
   <div class="est-grupo">
     <button class="est-boton est-boton--icono" id="b-deshacer" title="Deshacer (Ctrl+Z)"><i class="ico" data-ico="deshacer"></i></button>
     <button class="est-boton est-boton--icono" id="b-rehacer" title="Rehacer (Ctrl+Shift+Z)"><i class="ico" data-ico="rehacer"></i></button>
@@ -149,6 +153,7 @@
   <span class="est-sep"></span>
   <div class="est-segmentado" id="aspectos" title="Formato del proyecto"></div>
   <span class="est-empuje"></span>
+  <a class="est-boton" href="reels.html" title="Reels de las emisiones del programa de radio"><i class="ico" data-ico="musica"></i>Reels</a>
   <a class="est-boton" href="media.html" title="Revelar una foto o recortar un video suelto"><i class="ico" data-ico="imagen"></i>Fotos y videos</a>
   <a class="est-boton" href="editor.html" title="Piezas de diseño"><i class="ico" data-ico="plantillas"></i>Piezas</a>
   <span class="est-sep"></span>
@@ -259,7 +264,7 @@
   <section id="linea" class="est-linea-tiempo">
     <div id="herr-linea">
       <button class="est-boton est-boton--icono" id="b-dividir" title="Dividir en el cabezal (S)"><i class="ico" data-ico="cortar"></i></button>
-      <button class="est-boton est-boton--icono" id="b-borrar" title="Borrar (Supr) — con Mayús cierra el hueco"><i class="ico" data-ico="papelera"></i></button>
+      <button class="est-boton est-boton--icono" id="b-borrar" title="Borrar (Supr); con Mayús cierra el hueco"><i class="ico" data-ico="papelera"></i></button>
       <button class="est-boton est-boton--icono" id="b-marcador" title="Marcador (M)"><i class="ico" data-ico="bandera"></i></button>
       <span class="est-sep"></span>
       <button class="est-boton est-boton--icono on" id="b-iman" title="Imán: ajustar a cortes, cabezal y marcadores" aria-pressed="true"><i class="ico" data-ico="iman"></i></button>
@@ -941,7 +946,7 @@ function htmlClip(c, p){
   const fi = p && p.fi > 0.01 && !c.transicion ? `<div class="fundido" style="left:0;width:${p.fi * U.pps}px"></div>` : "";
   const fo = p && p.fo > 0.01 ? `<div class="fundido" style="right:0;width:${p.fo * U.pps}px"></div>` : "";
   return `<div class="est-clip ${c.tipo}${U.sel.has(c.id) ? " sel" : ""}${oculto}" data-id="${c.id}" style="left:${x}px;width:${w}px"
-    title="${esc(nombre)} · ${fmtT(c.inicio)}–${fmtT(finClip(c))}">${tr}${fi}${fo}
+    title="${esc(nombre)} · ${fmtT(c.inicio)} a ${fmtT(finClip(c))}">${tr}${fi}${fo}
     ${tiraMiniaturas(c, w)}
     <div class="rotulo">${icono(ICONO_CLIP[c.tipo], "ico--sm")}${esc(nombre)}${vel}</div>
     ${audio && c.tipo !== "texto" ? `<canvas class="onda" data-id="${c.id}"></canvas>` : ""}
@@ -1313,7 +1318,7 @@ function pintarPropiedades(){
   partes.push(`<div class="est-seccion"><div class="est-seccion__titulo">${icono(ICONO_CLIP[c.tipo], "ico--sm")}${esc(c.tipo === "texto" ? "Texto" : (c.nombre || m.nombre || "Clip"))}</div>
     <div class="rejilla2"><div class="est-fila"><label style="width:auto">Inicio</label><input type="number" step="0.01" min="0" data-k="inicio" data-num></div>
     <div class="est-fila"><label style="width:auto">Dura</label><input type="number" step="0.01" min="0.04" data-k="duracion" data-num></div></div>
-    ${c.tipo === "video" || c.tipo === "audio" ? `<div class="est-nota">Toma del original: ${fmtT(c.entrada)} – ${fmtT(c.entrada + c.duracion * c.velocidad)}${m.dur ? " de " + fmtT(m.dur) : ""}</div>` : ""}</div>`);
+    ${c.tipo === "video" || c.tipo === "audio" ? `<div class="est-nota">Toma del original: ${fmtT(c.entrada)} a ${fmtT(c.entrada + c.duracion * c.velocidad)}${m.dur ? " de " + fmtT(m.dur) : ""}</div>` : ""}</div>`);
   if(c.tipo === "texto"){
     const t = c.texto || (c.texto = {});
     const conPalabras = t.palabras && t.palabras.length;
@@ -1867,6 +1872,11 @@ window.addEventListener("beforeunload", () => {
   // Desde media.html: «Editar en la línea de tiempo» abre aquí con ?medio=<url>.
   const q = new URLSearchParams(location.search);
   if(q.get("medio")) await agregarMedio(q.get("medio"), q.get("tipo") || null, q.get("nombre") || null, {t:duracionTotal()});
+  // ?proyecto=<nombre>: abre un proyecto de video guardado (lo usa «Recientes» de Prensa, 2026-11-21).
+  if(q.get("proyecto")){
+    try{ const d = await jget("/api/proyecto-media?nombre=" + encodeURIComponent(q.get("proyecto")));
+      cargarProyecto(d.datos.proyecto); toast("Proyecto abierto"); }catch(e){ toast("No se pudo abrir: " + e.message); }
+  }
   setTimeout(ajustarZoom, 400);
   Guardado.estado(P.clips.length ? "Proyecto recuperado" : "Sin cambios");
 })();

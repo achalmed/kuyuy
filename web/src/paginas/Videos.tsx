@@ -23,7 +23,7 @@ type Estado = { tipo: 'cargando' } | { tipo: 'listo'; pieza: Sesion['pieza'] } |
 /** La cookie del editor vive 2 horas: se renueva cada media hora sin recargar el marco. */
 const RENOVAR_MS = 30 * 60 * 1000
 /** Lo que `video.html` lee de su dirección (un medio para abrir). */
-const DE_LA_PAGINA = ['medio', 'tipo', 'nombre']
+const DE_LA_PAGINA = ['medio', 'tipo', 'nombre', 'e', 'proyecto']   // proyecto: lo abre «Recientes» de Prensa
 
 export interface PropsVideos {
   /** Dentro de la página de otro (Prensa): sin el marco propio. */
@@ -54,7 +54,9 @@ export default function Videos(props: PropsVideos) {
 
   const params = new URLSearchParams()
   for (const k of DE_LA_PAGINA) if (consulta.get(k)) params.set(k, consulta.get(k)!)
-  const src = `/api/videos/video.html${params.size ? `?${params}` : ''}`
+  // «?pagina=reels» abre los reels de la radio (paginas/reels.html); si no, la línea de tiempo.
+  const pagina = consulta.get('pagina') === 'reels' ? 'reels.html' : 'video.html'
+  const src = `/api/videos/${pagina}${params.size ? `?${params}` : ''}`
 
   const quitarPieza = () => {
     if (props.alCerrarPieza) return props.alCerrarPieza()

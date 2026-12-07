@@ -5,7 +5,7 @@ from pathlib import Path
 
 PAQUETE = Path(__file__).resolve().parents[1] / "kuyuy"
 TERCEROS = {"fastapi", "sqlalchemy", "pydantic", "pydantic_settings", "jwt", "PIL", "pillow_heif", "starlette", "tiqsi",
-            "cv2", "numpy", "multipart", "ruray"}
+            "cv2", "numpy", "multipart", "ruray", "yaml"}
 
 
 def _importados(archivo: Path) -> set[str]:

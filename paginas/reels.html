@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estudio · Reels de la radio</title>
+<link rel="stylesheet" href="estudio-tema.css"><!-- tema único del estudio: tokens --est-* y componentes .est-* -->
+<script src="estudio-anfitrion.js"></script><!-- el tema del anfitrión (Qillqa): su paleta oscura, su tinta y su letra -->
+<script src="estudio-iconos.js"></script><!-- juego único de íconos de la interfaz: icono("nombre") -->
+<!--
+  REELS DE LA RADIO del editor de videos (Kuyuy, 2026-11-14; docs/reels-de-la-radio.md). Desde una emisión del programa
+  (su lote de cortes): elegir o sugerir tramos, escribirlos en el lote, subtítulos automáticos, muestra y reel con la
+  plantilla de la marca (el motor de los cortes de Ruray, shorts.py) y el paso a la Mediateca. Su API: kuyuy/reels.py,
+  bajo <carpeta de esta página>/reels/. Ningún color se escribe aquí: todo sale de --est-*.
+-->
+<style>
+  *{box-sizing:border-box;}
+  html,body{margin:0; height:100%;}
+  body{display:grid; grid-template-rows:var(--est-alto-cabecera) 1fr; background:var(--est-sup-1); color:var(--est-texto);
+    font:var(--est-fs-base)/1.45 var(--est-fuente); overflow:hidden;}
+  #app{display:grid; grid-template-columns:minmax(300px,380px) 1fr; min-height:0;}
+  #lista{border-right:1px solid var(--est-borde); overflow:auto; background:var(--est-sup-2); padding:var(--est-esp-3);
+    display:flex; flex-direction:column; gap:var(--est-esp-3);}
+  #detalle{overflow:auto; padding:var(--est-esp-4) var(--est-esp-5);}
+  .ancho{max-width:760px; margin:0 auto; display:flex; flex-direction:column; gap:var(--est-esp-4);}
+  .tenue{color:var(--est-texto-3); font-size:var(--est-fs-sm);}
+  .fila{display:flex; align-items:center; gap:var(--est-esp-2); flex-wrap:wrap;}
+  .fila > .crece{flex:1; min-width:0;}
+  .elegir{width:100%; min-height:44px;}
+  h1{font-size:var(--est-fs-lg); font-weight:var(--est-peso-fuerte); margin:0;}
+  h2{font-size:var(--est-fs-sm); font-weight:var(--est-peso-fuerte); color:var(--est-texto-2); margin:0;
+    text-transform:uppercase; letter-spacing:.04em;}
+  /* listas ordenadas, una fila por cosa (sin nubes de pastillas) */
+  .items{flex:none; display:flex; flex-direction:column; border:1px solid var(--est-borde); border-radius:var(--est-radio);
+    background:var(--est-sup-3); overflow:hidden;}
+  .item{display:block; width:100%; text-align:left; border:0; border-top:1px solid var(--est-borde); background:transparent;
+    color:inherit; font:inherit; padding:10px 12px; min-height:44px; cursor:pointer;}
+  .item:first-child{border-top:0;}
+  .item:hover{background:var(--est-sup-hover);}
+  .item.on{background:var(--est-acento-suave);}
+  /* sobre el velo del elegido el tenue daba 3,84:1: sube al secundario (WCAG 1.4.3, 2026-11-15) */
+  .item.on .tenue{color:var(--est-texto-2);}
+  .item .t{font-weight:var(--est-peso-medio); display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .item .l{display:block; margin-top:2px;}
+  .marca-estado::before{content:""; display:inline-block; width:7px; height:7px; border-radius:50%; margin-right:6px;
+    vertical-align:1px; background:var(--est-texto-off);}
+  .marca-estado.publicable::before{background:var(--est-exito);}
+  .marca-estado.verificar::before{background:var(--est-aviso);}
+  /* el corte */
+  .tarjeta{background:var(--est-sup-2); border:1px solid var(--est-borde); border-radius:var(--est-radio); padding:var(--est-esp-4);
+    display:flex; flex-direction:column; gap:var(--est-esp-3);}
+  label.campo{display:flex; flex-direction:column; gap:4px; font-size:var(--est-fs-sm); color:var(--est-texto-2);}
+  label.campo input,label.campo select{min-height:44px; font-size:var(--est-fs-base);}
+  .dos{display:grid; grid-template-columns:1fr 1fr; gap:var(--est-esp-3);}
+  .tiempo{display:flex; gap:6px;} .tiempo input{flex:1; min-width:0; font-family:var(--est-fuente-mono);}
+  .texto-tramo{white-space:pre-wrap; color:var(--est-texto-2); max-height:220px; overflow:auto; font-size:var(--est-fs-md);}
+  audio{width:100%;}
+  video{display:block; width:min(100%,320px); aspect-ratio:9/16; background:var(--exc-negro,#000); border-radius:var(--est-radio-sm);}
+  .pasos{display:flex; flex-direction:column;}
+  .paso{display:flex; align-items:center; gap:var(--est-esp-3); padding:10px 0; border-top:1px solid var(--est-borde);}
+  .paso:first-child{border-top:0;}
+  .paso .n{width:24px; height:24px; border-radius:50%; display:grid; place-items:center; flex:none; font-size:var(--est-fs-sm);
+    background:var(--est-sup-4); color:var(--est-texto-2);}
+  .paso.hecho .n{background:var(--est-exito-suave); color:var(--est-exito);}
+  .paso .crece{flex:1; min-width:0;}
+  .barra{height:4px; border-radius:2px; background:var(--est-sup-4); overflow:hidden;}
+  .barra > i{display:block; height:100%; width:0; background:var(--est-acento); transition:width .3s;}
+  .vacio{color:var(--est-texto-3); padding:var(--est-esp-4); text-align:center;}
+  .est-boton{min-height:44px;}
+  .oculto{display:none !important;}
+  #atras{display:none;} #atras svg{transform:rotate(90deg);}
+  /* teléfono: una columna; el corte reemplaza a la lista y «Atrás» (o el del sistema) vuelve */
+  @media (max-width:760px){
+    #app{grid-template-columns:minmax(0,1fr);}
+    #lista{border-right:0;}
+    body.viendo #lista{display:none;}
+    body:not(.viendo) #detalle{display:none;}
+    body.viendo #atras{display:inline-flex;}
+    #detalle{padding:var(--est-esp-3);}
+    .dos{grid-template-columns:1fr;}
+    .est-cabecera .esconder{display:none;}
+  }
+</style>
+</head>
+<body>
+<header class="est-cabecera">
+  <button class="est-boton est-boton--icono" id="atras" title="Volver a la lista"><i class="ico" data-ico="flecha-abajo"></i></button>
+  <div class="est-cabecera__titulo"><span class="est-cabecera__nombre">Reels</span> <span class="est-cabecera__sub" id="sub">de la radio</span></div>
+  <span class="est-empuje"></span>
+  <a class="est-boton esconder" href="video.html" title="La línea de tiempo libre"><i class="ico" data-ico="pelicula"></i>Editor de video</a>
+</header>
+
+<div id="app">
+  <aside id="lista">
+    <select id="emision" class="elegir" aria-label="Emisión"></select>
+    <div class="tenue" id="resumen"></div>
+    <div class="fila"><h2 class="crece">Cortes del lote</h2>
+      <button class="est-boton est-boton--borde est-boton--sm" id="nuevo"><i class="ico" data-ico="mas"></i>Nuevo</button></div>
+    <div class="items" id="cortes"></div>
+    <div class="fila"><h2 class="crece">Sugerencias</h2>
+      <button class="est-boton est-boton--borde est-boton--sm" id="sugerir"><i class="ico" data-ico="varita"></i>Sugerir tramos</button></div>
+    <div class="tenue" id="aviso-sug">Tramos de 30 a 75 s de la transcripción completa que no pisan los cortes del lote.</div>
+    <div class="items oculto" id="sugerencias"></div>
+  </aside>
+
+  <main id="detalle">
+    <div class="ancho" id="vacio"><div class="vacio">Elige un corte o una sugerencia.</div></div>
+    <div class="ancho oculto" id="corte">
+      <div>
+        <h1 id="c-titulo"></h1>
+        <div class="tenue" id="c-linea"></div>
+      </div>
+
+      <section class="tarjeta">
+        <audio id="oido" controls preload="none"></audio>
+        <div class="fila">
+          <button class="est-boton est-boton--borde" id="oir"><i class="ico" data-ico="reproducir"></i>Oír el tramo</button>
+          <span class="tenue crece">Se detiene en la salida.</span>
+        </div>
+        <div class="dos">
+          <label class="campo">Entrada
+            <span class="tiempo"><input id="f-entra" inputmode="decimal" placeholder="m:ss">
+              <button class="est-boton est-boton--borde est-boton--icono" data-marcar="entra" title="La entrada, donde va el audio"><i class="ico" data-ico="marca-inicio"></i></button></span></label>
+          <label class="campo">Salida
+            <span class="tiempo"><input id="f-sale" inputmode="decimal" placeholder="m:ss">
+              <button class="est-boton est-boton--borde est-boton--icono" data-marcar="sale" title="La salida, donde va el audio"><i class="ico" data-ico="marca-fin"></i></button></span></label>
+        </div>
+        <label class="campo">Titular <input id="f-titulo" maxlength="200" placeholder="La frase que se lee arriba"></label>
+        <label class="campo">Rótulo <input id="f-rotulo" maxlength="200" placeholder="Tema · fecha"></label>
+        <div class="dos">
+          <label class="campo">Formato <select id="f-formato">
+            <option value="audiograma">Audiograma (retrato y onda)</option><option value="reencuadre">Reencuadre (video recortado)</option></select></label>
+          <label class="campo">Estado <select id="f-estado">
+            <option value="verificar">Por verificar</option><option value="publicable">Publicable</option><option value="decidir">Por decidir</option></select></label>
+        </div>
+        <div class="fila">
+          <span class="tenue crece">Se escribe en el lote de la emisión.</span>
+          <button class="est-boton est-boton--borde" id="guardar"><i class="ico" data-ico="guardar"></i>Guardar en el lote</button>
+        </div>
+      </section>
+
+      <section class="tarjeta" id="texto-caja">
+        <h2>Lo que se dice</h2>
+        <div class="texto-tramo" id="c-texto"></div>
+      </section>
+
+      <section class="tarjeta" id="hacer">
+        <div class="pasos">
+          <div class="paso" id="paso-subs"><span class="n">1</span>
+            <div class="crece"><div>Subtítulos</div><div class="tenue" id="subs-nota"></div></div>
+            <button class="est-boton est-boton--borde" id="b-subs"><i class="ico" data-ico="subtitulos"></i>Hacer</button></div>
+          <div class="paso" id="paso-muestra"><span class="n">2</span>
+            <div class="crece"><div>Muestra de 8 s</div><div class="tenue">Para revisar el diseño rápido.</div></div>
+            <button class="est-boton est-boton--borde" id="b-muestra"><i class="ico" data-ico="vista-previa"></i>Componer</button></div>
+          <div class="paso" id="paso-reel"><span class="n">3</span>
+            <div class="crece"><div>Reel completo</div>
+              <select id="red" aria-label="Red" style="margin-top:6px; min-height:40px; max-width:100%"></select></div>
+            <button class="est-boton est-boton--primario" id="b-reel"><i class="ico" data-ico="pelicula"></i>Componer el reel</button></div>
+        </div>
+        <div class="oculto" id="trabajo"><div class="tenue" id="trabajo-nota"></div><div class="barra"><i id="trabajo-barra"></i></div></div>
+      </section>
+
+      <section class="tarjeta" id="videos-caja">
+        <h2>Reels de este corte</h2>
+        <video id="ver" class="oculto" controls playsinline></video>
+        <div class="items" id="videos"></div>
+      </section>
+    </div>
+  </main>
+</div>
+<div class="est-toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const BASE = location.pathname.replace(/[^/]*$/, "");
+const api = p => BASE + String(p).replace(/^\//, "");
+const esc = t => String(t ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ico = n => window.icono ? window.icono(n, "") : "";
+function toast(msg, ms = 3200){ const t = $("#toast"); t.textContent = msg; t.classList.add("on");
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), ms); }
+async function pedir(ruta, cuerpo){
+  const r = await fetch(api(ruta), cuerpo ? {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(cuerpo)} : {});
+  let d = {}; try{ d = await r.json(); }catch(_){}
+  if(!r.ok || d.ok === false) throw new Error(d.error || (r.status === 401 ? "La sesión del editor venció: vuelva a abrirlo." : "Error " + r.status));
+  return d;
+}
+const aSeg = tc => { const p = String(tc).trim().split(":").map(Number); if(!String(tc).trim() || p.some(isNaN)) return NaN; return p.reduce((s, x) => s * 60 + x, 0); };
+const aTc = s => { s = Math.max(0, s); const m = Math.floor(s / 60), r = s - m * 60; return m + ":" + r.toFixed(2).padStart(5, "0"); };
+const durTxt = s => s >= 60 ? Math.floor(s / 60) + " min " + Math.round(s % 60) + " s" : Math.round(s) + " s";
+const ESTADO = {publicable:"Publicable", verificar:"Por verificar", decidir:"Por decidir"};
+const mb = b => (b / 1048576).toFixed(1).replace(".", ",") + " MB";
+
+let EMISIONES = [], E = null, D = null, SUG = [], SEL = null, MEDIATECA = false;
+
+/* ---------------- emisiones ---------------- */
+async function cargarEmisiones(){
+  try{
+    const d = await pedir("reels/emisiones");
+    EMISIONES = d.emisiones; MEDIATECA = d.mediateca;
+  }catch(e){ $("#resumen").textContent = e.message; $("#emision").classList.add("oculto"); return; }
+  if(!EMISIONES.length){ $("#resumen").textContent = "No hay emisiones con lote de cortes."; return; }
+  $("#emision").innerHTML = EMISIONES.map(e => `<option value="${esc(e.id)}">${esc(e.episodio)}${e.error ? " (con error)" : ""}</option>`).join("");
+  const pedida = new URLSearchParams(location.search).get("e");
+  $("#emision").value = EMISIONES.some(e => e.id === pedida) ? pedida : EMISIONES[0].id;
+  await abrirEmision($("#emision").value);
+}
+async function abrirEmision(id, mantener){
+  E = id; SUG = []; $("#sugerencias").classList.add("oculto"); $("#sugerencias").innerHTML = "";
+  try{ D = await pedir("reels/emision?e=" + encodeURIComponent(id)); }
+  catch(e){ D = null; $("#resumen").textContent = e.message; $("#cortes").innerHTML = ""; mostrar(null); return; }
+  const hechos = D.cortes.filter(c => c.videos.some(v => !v.muestra)).length;
+  $("#sub").textContent = (D.marca.programa ? D.marca.programa + " · " : "") + D.episodio;
+  $("#resumen").textContent = `${D.cortes.length} cortes · ${D.cortes.filter(c => c.estado === "publicable").length} publicables · ${hechos} con reel`
+    + (D.transcripcion ? "" : " · sin transcripción completa") + (D.fuente ? "" : " · falta la grabación");
+  $("#sugerir").disabled = !D.transcripcion;
+  $("#red").innerHTML = D.redes.map(r => `<option value="${esc(r.id)}">${esc(r.nombre)} (hasta ${r.max_s} s)</option>`).join("");
+  $("#f-formato").querySelector("[value=reencuadre]").disabled = !D.video;
+  if(mantener && SEL && SEL.id){ const c = D.cortes.find(x => x.id === SEL.id); if(c){ elegir(c, true); return; } }
+  SEL = null; pintarCortes(); mostrar(null);
+}
+function pintarCortes(){
+  $("#cortes").innerHTML = D && D.cortes.length ? D.cortes.map((c, k) => `
+    <button class="item${SEL && SEL.id === c.id ? " on" : ""}" data-k="${k}">
+      <span class="t">${esc(c.titulo || "(sin titular)")}</span>
+      <span class="l tenue"><span class="marca-estado ${esc(c.estado)}">${esc(ESTADO[c.estado] || c.estado || "sin estado")}</span>
+        · ${esc(c.id)} · ${esc(c.entra)} a ${esc(c.sale)} · ${durTxt(c.dur)}${c.videos.some(v => !v.muestra) ? " · con reel" : ""}</span>
+    </button>`).join("") : `<div class="vacio">El lote no tiene cortes todavía.</div>`;
+}
+function pintarSugerencias(){
+  const caja = $("#sugerencias"); caja.classList.remove("oculto");
+  caja.innerHTML = SUG.length ? SUG.map((s, k) => `
+    <button class="item" data-s="${k}">
+      <span class="t">${esc(s.titulo)}</span>
+      <span class="l tenue">${esc(s.entra)} a ${esc(s.sale)} · ${durTxt(s.dur)}${s.razones.length ? " · " + esc(s.razones.join(", ")) : ""}</span>
+    </button>`).join("") : `<div class="vacio">No hay tramos libres que sugerir.</div>`;
+}
+
+/* ---------------- el corte ---------------- */
+function elegir(c, sinHistoria){
+  SEL = {...c};
+  pintarCortes();
+  for(const b of document.querySelectorAll("#sugerencias .item")) b.classList.remove("on");
+  mostrar(SEL, sinHistoria);
+}
+function mostrar(c, sinHistoria){
+  $("#vacio").classList.toggle("oculto", !!c); $("#corte").classList.toggle("oculto", !c);
+  if(!c){ document.body.classList.remove("viendo"); return; }
+  if(!sinHistoria && matchMedia("(max-width:760px)").matches && !document.body.classList.contains("viendo")) history.pushState({viendo:1}, "");
+  document.body.classList.add("viendo");
+  const nuevo = !c.id;
+  $("#c-titulo").textContent = nuevo ? "Corte nuevo" : (c.titulo || "(sin titular)");
+  $("#c-linea").textContent = nuevo ? "Todavía no está en el lote: guárdalo para hacer el reel."
+    : `${c.id} · ${c.entra} a ${c.sale} · ${durTxt(c.dur)} · ${c.formato} · ${ESTADO[c.estado] || c.estado || "sin estado"}`;
+  $("#f-entra").value = c.entra || ""; $("#f-sale").value = c.sale || "";
+  $("#f-titulo").value = c.titulo || ""; $("#f-rotulo").value = c.rotulo || "";
+  $("#f-formato").value = c.formato || "audiograma"; $("#f-estado").value = c.estado || "verificar";
+  $("#texto-caja").classList.toggle("oculto", !c.texto);
+  $("#c-texto").textContent = c.texto || "";
+  $("#hacer").classList.toggle("oculto", nuevo); $("#videos-caja").classList.toggle("oculto", nuevo);
+  $("#subs-nota").textContent = c.palabras ? "Hechos. Se rehacen si cambias el tramo."
+    : (D.transcripcion ? "Salen de la transcripción completa, al instante." : "Con Whisper: varios minutos por minuto de corte.");
+  $("#paso-subs").classList.toggle("hecho", !!c.palabras);
+  $("#paso-muestra").classList.toggle("hecho", (c.videos || []).some(v => v.muestra));
+  $("#paso-reel").classList.toggle("hecho", (c.videos || []).some(v => !v.muestra));
+  $("#b-subs").innerHTML = ico("subtitulos") + (c.palabras ? "Rehacer" : "Hacer");
+  $("#ver").classList.add("oculto"); $("#ver").removeAttribute("src");
+  pintarVideos();
+  const oido = $("#oido");
+  if(D.fuente && oido.dataset.e !== E){ oido.src = api("reels/fuente?e=" + encodeURIComponent(E)); oido.dataset.e = E; }
+  $("#oir").disabled = !D.fuente;
+  $("#detalle").scrollTop = 0;
+}
+function pintarVideos(){
+  const vs = (SEL && SEL.videos) || [];
+  $("#videos").innerHTML = vs.length ? vs.map((v, k) => `
+    <div class="item" style="cursor:default">
+      <span class="t">${esc((D.redes.find(r => r.id === v.red) || {}).nombre || v.red)}${v.muestra ? ", muestra" : ""}${v.por_verificar ? ", por verificar" : ""}</span>
+      <span class="l tenue">${esc(v.fecha)} · ${mb(v.bytes)}</span>
+      <span class="fila" style="margin-top:6px">
+        <button class="est-boton est-boton--borde est-boton--sm" data-ver="${k}">${ico("reproducir")}Ver</button>
+        <a class="est-boton est-boton--fantasma est-boton--sm" download="${esc(v.archivo)}" href="${api("reels/video?e=" + encodeURIComponent(E) + "&archivo=" + encodeURIComponent(v.archivo))}">${ico("descargar")}Descargar</a>
+        ${MEDIATECA && !v.muestra ? `<button class="est-boton est-boton--fantasma est-boton--sm" data-mediateca="${k}">${ico("imagen")}Guardar en la Mediateca</button>` : ""}
+      </span>
+    </div>`).join("") : `<div class="vacio">Todavía no hay reels de este corte.</div>`;
+}
+function datosDelFormulario(){
+  return {entra:$("#f-entra").value.trim(), sale:$("#f-sale").value.trim(), titulo:$("#f-titulo").value.trim(),
+          rotulo:$("#f-rotulo").value.trim(), formato:$("#f-formato").value, estado:$("#f-estado").value};
+}
+async function guardar(){
+  const f = datosDelFormulario();
+  if(!(aSeg(f.sale) > aSeg(f.entra))){ toast("La salida tiene que ir después de la entrada."); return false; }
+  const b = $("#guardar"); b.disabled = true;
+  try{
+    const r = await pedir("reels/corte", {e:E, id:SEL.id || null, ...f});
+    toast(SEL.id ? "Guardado en el lote." : "El corte " + r.id + " entró al lote.");
+    SEL = {id:r.id}; await abrirEmision(E, true);
+    return true;
+  }catch(e){ toast(e.message, 5000); return false; }
+  finally{ b.disabled = false; }
+}
+function cambiado(){
+  if(!SEL || !SEL.id) return true;
+  const f = datosDelFormulario();
+  return ["titulo","rotulo","formato","estado"].some(k => (SEL[k] || "") !== f[k])
+    || Math.abs(aSeg(f.entra) - SEL.entra_s) > 0.01 || Math.abs(aSeg(f.sale) - SEL.sale_s) > 0.01;
+}
+
+/* ---------------- trabajos ---------------- */
+let OCUPADO = false;
+async function trabajo(ruta, cuerpo, texto){
+  if(OCUPADO) return;
+  if(cambiado() && !(await guardar())) return;
+  OCUPADO = true; for(const b of document.querySelectorAll("#hacer .est-boton")) b.disabled = true;
+  $("#trabajo").classList.remove("oculto"); $("#trabajo-nota").textContent = texto; $("#trabajo-barra").style.width = "0";
+  const id = SEL.id;
+  try{
+    const {trabajo: tid} = await pedir(ruta, {e:E, id, ...cuerpo});
+    let t;
+    for(;;){
+      await new Promise(r => setTimeout(r, 900));
+      t = await pedir("reels/trabajo?id=" + tid);
+      $("#trabajo-nota").textContent = texto + (t.etapa ? " · " + t.etapa : "");
+      $("#trabajo-barra").style.width = (t.progreso || 0) + "%";
+      if(t.estado === "listo" || t.estado === "error" || t.estado === "desconocido") break;
+    }
+    if(t.estado !== "listo") throw new Error(t.error || "El trabajo se perdió (¿se reinició el servidor?).");
+    toast(t.archivo ? "Listo: " + t.archivo + (t.subtitulos ? "" : " (sin subtítulos)") : "Subtítulos listos (" + t.palabras + " palabras).");
+    SEL = {id}; await abrirEmision(E, true);
+    if(t.archivo){ const k = SEL.videos.findIndex(v => v.archivo === t.archivo); if(k >= 0) verVideo(k); }
+  }catch(e){ toast(e.message, 6000); }
+  finally{
+    OCUPADO = false; for(const b of document.querySelectorAll("#hacer .est-boton")) b.disabled = false;
+    $("#trabajo").classList.add("oculto");
+  }
+}
+function verVideo(k){
+  const v = SEL.videos[k], el = $("#ver");
+  el.src = api("reels/video?e=" + encodeURIComponent(E) + "&archivo=" + encodeURIComponent(v.archivo) + "&t=" + v.bytes);
+  el.classList.remove("oculto"); el.play().catch(() => {});
+  el.scrollIntoView({block:"nearest", behavior:"smooth"});
+}
+
+/* ---------------- eventos ---------------- */
+$("#emision").addEventListener("change", e => { SEL = null; history.replaceState(null, "", "?e=" + encodeURIComponent(e.target.value)); abrirEmision(e.target.value); });
+$("#cortes").addEventListener("click", e => { const b = e.target.closest("[data-k]"); if(b) elegir(D.cortes[+b.dataset.k]); });
+$("#sugerencias").addEventListener("click", e => {
+  const b = e.target.closest("[data-s]"); if(!b) return;
+  const s = SUG[+b.dataset.s];
+  SEL = {entra:s.entra, sale:s.sale, dur:s.dur, titulo:s.titulo, texto:s.texto, estado:"verificar", formato:"audiograma",
+         rotulo:"", videos:[]};
+  pintarCortes(); mostrar(SEL);
+  for(const x of document.querySelectorAll("#sugerencias .item")) x.classList.toggle("on", x === b);
+});
+$("#nuevo").addEventListener("click", () => {
+  if(!D) return;
+  const t = $("#oido").currentTime || 0;
+  SEL = {entra:aTc(t), sale:aTc(t + 45), dur:45, titulo:"", rotulo:"", estado:"verificar", formato:"audiograma", videos:[]};
+  pintarCortes(); mostrar(SEL);
+});
+$("#sugerir").addEventListener("click", async () => {
+  const b = $("#sugerir"); b.disabled = true; $("#aviso-sug").textContent = "Leyendo la transcripción…";
+  try{
+    const d = await pedir("reels/sugerencias?e=" + encodeURIComponent(E));
+    SUG = d.sugerencias; pintarSugerencias();
+    $("#aviso-sug").textContent = d.aviso || "Una ayuda para leer menos: el titular y el estado los decides tú.";
+  }catch(e){ $("#aviso-sug").textContent = e.message; }
+  finally{ b.disabled = !(D && D.transcripcion); }
+});
+$("#guardar").addEventListener("click", guardar);
+let alto = null;
+$("#oir").addEventListener("click", () => {
+  const a = $("#oido"), i = aSeg($("#f-entra").value), f = aSeg($("#f-sale").value);
+  if(isNaN(i)){ toast("Escribe la entrada (m:ss)."); return; }
+  a.currentTime = i; alto = isNaN(f) ? null : f; a.play().catch(e => toast("No se pudo reproducir: " + e.message));
+});
+$("#oido").addEventListener("timeupdate", e => { if(alto !== null && e.target.currentTime >= alto){ e.target.pause(); alto = null; } });
+for(const b of document.querySelectorAll("[data-marcar]"))
+  b.addEventListener("click", () => { $("#f-" + b.dataset.marcar).value = aTc($("#oido").currentTime || 0); });
+$("#b-subs").addEventListener("click", () => trabajo("reels/subtitular", {}, "Subtítulos"));
+$("#b-muestra").addEventListener("click", () => trabajo("reels/render", {red:$("#red").value, muestra:8}, "Muestra de 8 s"));
+$("#b-reel").addEventListener("click", () => trabajo("reels/render", {red:$("#red").value}, "Reel completo"));
+$("#videos").addEventListener("click", async e => {
+  const ver = e.target.closest("[data-ver]"); if(ver){ verVideo(+ver.dataset.ver); return; }
+  const m = e.target.closest("[data-mediateca]"); if(!m) return;
+  m.disabled = true;
+  try{
+    const r = await pedir("reels/mediateca", {e:E, archivo:SEL.videos[+m.dataset.mediateca].archivo});
+    toast(r.nueva === false ? "Ya estaba en la Mediateca (n.º " + r.numero + ")." : "En la Mediateca (n.º " + r.numero + ").");
+  }catch(err){ toast(err.message, 5000); m.disabled = false; }
+});
+$("#atras").addEventListener("click", () => history.state && history.state.viendo ? history.back() : mostrar(null));
+window.addEventListener("popstate", () => { if(document.body.classList.contains("viendo")){ SEL = null; pintarCortes(); mostrar(null); } });
+
+cargarEmisiones();
+</script>
+</body>
+</html>

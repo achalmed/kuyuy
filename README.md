@@ -10,7 +10,7 @@ manifiesto (como Qillqa).
 **Recorrido interactivo:** <https://achalmed.github.io/kuyuy/> (el código del sitio está en [`sitio/`](sitio/)).
 
 ```bash
-python3 -m venv .venv && .venv/bin/pip install -r requirements.txt -e '.[pruebas,sola]'   # requiere tiqsi y ruray
+/usr/bin/python3 -m venv .venv && .venv/bin/pip install -r requirements.txt -e '.[pruebas,sola]'   # requiere tiqsi y ruray
 .venv/bin/python -m pytest -q tests
 npm install && npm run web:construir
 paginas/vendor/ffmpeg/actualizar.sh --aplicar            # ffmpeg-core.wasm (31 MB), para exportar en el navegador
