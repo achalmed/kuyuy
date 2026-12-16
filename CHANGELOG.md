@@ -6,6 +6,12 @@ estado: activo
 
 ## [Unreleased]
 
+### Cambiado
+
+- **El banco de Video es la Mediateca** (2026-12-15): sus fotos y sus videos de «Todas», por día y con su búsqueda
+  (`estudio-banco.js` de Ruray); un video de la Mediateca muestra el póster que ella ya tiene. Antes no llegaban sus
+  videos y de las fotos solo 300.
+
 ### Añadido
 
 - **«Recientes» de Prensa** (2026-11-21): `Videos` reenvía `?proyecto=<nombre>` y `video.html` abre ese proyecto

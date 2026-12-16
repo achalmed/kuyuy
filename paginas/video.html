@@ -8,6 +8,7 @@
 <script src="estudio-anfitrion.js"></script><!-- el tema del anfitrión (Qillqa): su paleta oscura, su tinta y su letra -->
 <script src="estudio-iconos.js"></script><!-- juego único de íconos de la interfaz: icono("nombre") -->
 <script src="estudio-movil.js" defer></script><!-- teléfono: paneles en cajones, cabecera deslizable -->
+<script src="estudio-banco.js"></script><!-- el banco como la Mediateca: su búsqueda, sus días, pintado por partes -->
 <!--
   EDITOR DE VIDEO del estudio (línea de tiempo con pistas, al estilo de Kdenlive y CapCut) — hermano de
   editor.html (piezas) y media.html (fotos y videos sueltos). Un solo archivo + el servidor local
@@ -173,7 +174,7 @@
     </div>
     <div class="est-panel__cuerpo" id="p-medios">
       <div class="est-fila" style="margin:0">
-        <input type="search" id="buscar-medio" placeholder="Buscar en el banco…">
+        <input type="search" id="buscar-medio" placeholder="Buscar: título, pie, lugar, etiqueta, álbum…">
         <button class="est-boton est-boton--icono est-boton--borde" id="b-subir" title="Subir video, foto o audio"><i class="ico" data-ico="subir"></i></button>
         <button class="est-boton est-boton--icono" id="b-refrescar" title="Refrescar el banco"><i class="ico" data-ico="refrescar"></i></button>
       </div>
@@ -1431,24 +1432,36 @@ function actualizarClipDom(c){
 /* ---------------- Paneles: banco ---------------- */
 let filtroMedio = "videos";
 function miniatura(url){ return url.replace(/\/banco\//, "/miniatura/"); }
+/* El banco es la Mediateca (lo que ella muestra en «Todas», fotos y videos, por día y en su orden) y, al final, lo propio
+   del editor. estudio-banco.js pone la búsqueda, los días y el pintado por partes; sin él (servidor viejo), la lista plana. */
+const BancoEB = window.EstudioBanco || {coincide: (m, q) => !q || (m.name || "").toLowerCase().includes(q.toLowerCase()),
+  agrupar: l => [{nombre: "", items: l.slice(0, 300)}], titulo: m => m.name || "",
+  pintar: (c, g, o) => { c.innerHTML = g[0].items.map(o.celda).join(""); o.alPintar([...c.children]); }};
 function pintarBanco(){
-  const q = ($("#buscar-medio").value || "").toLowerCase();
-  const lista = (BANCO[filtroMedio] || []).filter(m => !q || (m.name || "").toLowerCase().includes(q)).slice(0, 300);
+  const q = ($("#buscar-medio").value || "").trim();
+  const todo = BANCO[filtroMedio] || [];
+  todo.forEach((m, i) => { m.__i = i; });
+  const lista = todo.filter(m => BancoEB.coincide(m, q));
   const tipo = {videos:"video", imagenes:"imagen", audios:"audio"}[filtroMedio];
-  $("#lista-medios").innerHTML = lista.length ? lista.map((m, i) => `<div class="medio" draggable="true" data-i="${i}" title="${esc(m.name)}${m.credito ? " · " + esc(m.credito) : ""}">
-      ${tipo === "imagen" ? `<img loading="lazy" src="${esc(m.miniatura || miniatura(m.url))}" alt="">`
-        : tipo === "video" ? `<video muted preload="none" data-src="${esc(m.url)}#t=0.5"></video><div class="ico-tipo">${icono("video")}</div>`
-        : `<div class="ico-tipo">${icono("musica")}</div>`}
-      <span>${esc(m.name)}</span></div>`).join("")
-    : `<div class="vacio" style="grid-column:1/-1">${q ? "Nada coincide con la búsqueda." : "No hay " + ({videos:"videos", imagenes:"fotos", audios:"audios"}[filtroMedio]) + " en el banco. Súbelos con el botón de subir."}</div>`;
+  // Un video de la Mediateca muestra su póster (la miniatura que ella ya tiene); uno propio, su fotograma al verse.
   const obs = new IntersectionObserver(ents => ents.forEach(e => { if(e.isIntersecting){ const v = e.target;
     v.src = v.dataset.src; v.preload = "metadata"; v.onloadeddata = () => { const ic = v.nextElementSibling; if(ic) ic.remove(); }; obs.unobserve(v); } }));
-  $$("#lista-medios video").forEach(v => obs.observe(v));
-  $$("#lista-medios .medio").forEach(el => {
-    const m = lista[+el.dataset.i];
-    el.ondragstart = ev => ev.dataTransfer.setData("application/x-medio", JSON.stringify({url:m.url, tipo, nombre:m.name}));
-    el.ondblclick = () => agregarMedio(m.url, tipo, m.name);
-  });
+  const nombre = m => m.mediateca ? (m.mediateca.titulo || m.name.split(" / ").pop()) : m.name;
+  BancoEB.pintar($("#lista-medios"), BancoEB.agrupar(lista), {
+    celda: m => `<div class="medio" draggable="true" data-i="${m.__i}" title="${esc(BancoEB.titulo(m))}${m.credito ? " · " + esc(m.credito) : ""}">
+      ${tipo === "imagen" || (tipo === "video" && m.mediateca) ? `<img loading="lazy" decoding="async" src="${esc(m.miniatura || miniatura(m.url))}" alt="">`
+        + (tipo === "video" ? `<span class="est-banco-video" style="top:4px;bottom:auto">${icono("video", "ico--sm")}</span>` : "")
+        : tipo === "video" ? `<video muted preload="none" data-src="${esc(m.url)}#t=0.5"></video><div class="ico-tipo">${icono("video")}</div>`
+        : `<div class="ico-tipo">${icono("musica")}</div>`}
+      <span>${esc(nombre(m))}</span></div>`,
+    vacio: `<div class="vacio" style="grid-column:1/-1">${q ? "Nada coincide con la búsqueda." : "No hay " + ({videos:"videos", imagenes:"fotos", audios:"audios"}[filtroMedio]) + " en el banco. Súbelos con el botón de subir."}</div>`,
+    alPintar: nodos => nodos.forEach(el => {
+      if(!el.classList.contains("medio")) return;
+      const m = todo[+el.dataset.i];
+      el.querySelectorAll("video[data-src]").forEach(v => obs.observe(v));
+      el.ondragstart = ev => ev.dataTransfer.setData("application/x-medio", JSON.stringify({url:m.url, tipo, nombre:m.name}));
+      el.ondblclick = () => agregarMedio(m.url, tipo, m.name);
+    })});
 }
 $("#buscar-medio").oninput = pintarBanco;
 $$("#filtro-medio button").forEach(b => b.onclick = () => { filtroMedio = b.dataset.f;

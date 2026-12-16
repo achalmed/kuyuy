@@ -5,7 +5,7 @@ estado: activo
 # paginas/ — la página del editor de videos
 
 La sirve la base común de los editores (Ruray) bajo `/api/videos/` (`Editor.carpeta` de `kuyuy/api.py`): primero de
-aquí y, lo común del estudio (`estudio-tema.css`, `estudio-iconos.js`, `estudio-movil.js`), desde Ruray. Pide todo
+aquí y, lo común del estudio (`estudio-tema.css`, `estudio-iconos.js`, `estudio-movil.js`, `estudio-banco.js`), desde Ruray. Pide todo
 relativo a su carpeta (`api("api/x")` → `/api/videos/api/x`); no se reescribe para el servidor.
 
 | archivo | qué es |
