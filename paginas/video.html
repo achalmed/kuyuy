@@ -8,6 +8,7 @@
 <script src="estudio-anfitrion.js"></script><!-- el tema del anfitrión (Qillqa): su paleta oscura, su tinta y su letra -->
 <script src="estudio-iconos.js"></script><!-- juego único de íconos de la interfaz: icono("nombre") -->
 <script src="estudio-movil.js" defer></script><!-- teléfono: paneles en cajones, cabecera deslizable -->
+<script src="estudio-compartir.js"></script><!-- «Compartir»: en qué red, con su logo -->
 <script src="estudio-banco.js"></script><!-- el banco como la Mediateca: su búsqueda, sus días, pintado por partes -->
 <!--
   EDITOR DE VIDEO del estudio (línea de tiempo con pistas, al estilo de Kdenlive y CapCut) — hermano de
@@ -106,22 +107,23 @@
   .est-pista__cabeza .est-boton.on{color:var(--est-peligro); background:transparent;}
   .est-pista__carril.destino{background:var(--est-sup-3);}
   .est-clip{padding:0; display:flex; flex-direction:column; user-select:none; top:3px; bottom:3px;}
-  .est-clip .tira{position:absolute; inset:0; display:flex; overflow:hidden; pointer-events:none; opacity:.5; z-index:0;}
+  .est-clip .tira{position:absolute; inset:0; display:flex; overflow:hidden; pointer-events:none; opacity:.85; z-index:0;}
   .est-clip .tira img{height:100%; flex:none; object-fit:cover; display:block;}
-  .est-clip.sel .tira{opacity:.35;}
+  .est-clip.sel .tira{opacity:.7;}
   .est-pista.bloqueada .est-pista__carril{background-image:repeating-linear-gradient(135deg,transparent 0 8px,color-mix(in srgb,var(--est-texto) 6%,transparent) 8px 9px);}
   .est-pista.bloqueada .est-clip{cursor:not-allowed;}
   .est-pista.bloqueada .est-clip .asa{display:none;}
   .est-pista__cabeza .est-boton.solo{font:var(--est-peso-fuerte) var(--est-fs-xs)/1 var(--est-fuente-mono);}
   .est-pista__cabeza .est-boton.solo.on{color:var(--est-aviso);}
-  .est-clip .rotulo{padding:2px 6px; overflow:hidden; text-overflow:ellipsis; position:relative; z-index:2; pointer-events:none;
+  .est-clip .rotulo{align-self:flex-start; max-width:calc(100% - 4px); margin:2px; border-radius:var(--est-radio-sm);
+    background:color-mix(in srgb,var(--est-sup-0) 70%,transparent); padding:1px 6px; overflow:hidden; text-overflow:ellipsis; position:relative; z-index:2; pointer-events:none;
     display:flex; gap:4px; align-items:center;}
   .est-clip .rotulo .ico{width:12px; height:12px;}
   .est-clip canvas.onda{position:absolute; left:0; bottom:0; width:100%; height:60%; pointer-events:none; opacity:.85;}
   .est-clip.video,.est-clip.imagen{border-left:3px solid var(--est-acento-linea);}
   .est-clip.texto{background:var(--est-aviso-suave); border-color:color-mix(in srgb,var(--est-aviso) 50%,transparent);}
   .est-clip.audio{background:var(--est-exito-suave); border-color:color-mix(in srgb,var(--est-exito) 45%,transparent);}
-  .est-clip.sel{background:var(--est-acento-suave);}
+  .est-clip.sel{background:var(--est-acento-suave); outline:2px solid var(--est-acento-linea); outline-offset:-2px;}
   .est-clip .asa{position:absolute; top:0; bottom:0; width:7px; z-index:3; cursor:ew-resize;}
   .est-clip .asa.izq{left:0;} .est-clip .asa.der{right:0;}
   .est-clip .asa:hover{background:color-mix(in srgb,var(--est-texto) 25%,transparent);}
@@ -142,7 +144,59 @@
   .pie-modal{display:flex; justify-content:flex-end; gap:6px; margin-top:var(--est-esp-4);}
   .est-menu{display:none;} .est-menu.on{display:block;}
   .oculto{display:none !important;}
+
+  /* ---------- lo traído de Kdenlive (2026-12-18): herramientas, modos, zona, fundidos, guías ---------- */
+  #herr-linea .est-segmentado button{min-width:30px; padding:0 6px;}
+  #modo-edicion{width:auto;}
+  #linea.herr-cuchilla .est-pista__carril,#linea.herr-cuchilla .est-clip{cursor:crosshair;}
+  #linea.herr-espaciador .est-pista__carril,#linea.herr-espaciador .est-clip{cursor:col-resize;}
+  .linea-corte{position:absolute; top:24px; bottom:0; width:0; border-left:2px solid var(--est-peligro); z-index:8; pointer-events:none; display:none;}
+  .zona-linea{position:absolute; top:0; bottom:0; z-index:3; pointer-events:none; display:none;
+    background:color-mix(in srgb,var(--est-acento-linea) 10%,transparent);
+    border-left:1px solid var(--est-acento-linea); border-right:1px solid var(--est-acento-linea);}
+  #zona-herr{display:none; align-items:center; gap:2px;} #zona-herr.on{display:flex;}
+  #zona-herr .est-nota{padding:0 4px; font-variant-numeric:tabular-nums;}
+  .est-clip .fundido.entra{clip-path:polygon(0 0,100% 0,0 100%);}
+  .est-clip .fundido.sale{clip-path:polygon(0 0,100% 0,100% 100%);}
+  .est-clip .asa-fundido{position:absolute; top:2px; width:11px; height:11px; margin-left:-5px; border-radius:50%; z-index:4;
+    background:var(--est-texto); border:2px solid var(--est-sup-0); cursor:ew-resize; opacity:0; transition:opacity .12s;}
+  .est-clip:hover .asa-fundido,.est-clip.sel .asa-fundido{opacity:1;}
+  .insignia{font:var(--est-peso-fuerte) var(--est-fs-xs)/1 var(--est-fuente-mono); padding:3px 4px; border-radius:var(--est-radio-sm);
+    background:var(--est-sup-4); color:var(--est-texto); flex:none;}
+  .est-pista.video .insignia{background:color-mix(in srgb,var(--est-acento-linea) 35%,transparent);}
+  .est-pista.audio .insignia{background:color-mix(in srgb,var(--est-exito) 35%,transparent);}
+  .est-pista.texto .insignia{background:color-mix(in srgb,var(--est-aviso) 35%,transparent);}
+  #tc{cursor:text;} #tc input{font:inherit; width:140px;}
+  .guia-lista{display:flex; flex-direction:column; gap:2px;}
+  .guia-lista .est-boton{justify-content:flex-start; gap:8px; width:100%;}
+  .guia-lista .punto{width:10px; height:10px; border-radius:50%; flex:none;}
+  .guia-lista .est-cifra{color:var(--est-texto-3); min-width:56px; text-align:left;}
+  /* Mezclador (como el de Kdenlive): una tira por pista con sonido y la del maestro */
+  #pestanas-der .est-pestana{flex:1;}
+  #mezclador{display:flex; flex-direction:row; gap:4px; overflow-x:auto; align-items:stretch; padding:var(--est-esp-2);}
+  #mezclador.oculto,#propiedades.oculto{display:none;}
+  .tira{flex:none; width:50px; display:flex; flex-direction:column; align-items:center; gap:6px; padding:6px 3px;
+    background:var(--est-sup-1); border:1px solid var(--est-borde); border-radius:var(--est-radio); min-height:250px; max-height:520px;}
+  .tira.maestro{width:40px; background:var(--est-sup-3);}
+  .tira .cab{display:flex; flex-direction:column; align-items:center; gap:3px; width:100%; min-width:0;}
+  .tira .nombre{font-size:var(--est-fs-xs); color:var(--est-texto-2); width:100%; text-align:center;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .tira.video .insignia{background:color-mix(in srgb,var(--est-acento-linea) 35%,transparent);}
+  .tira.audio .insignia{background:color-mix(in srgb,var(--est-exito) 35%,transparent);}
+  .tira.maestro .insignia{background:var(--est-sup-4);}
+  .tira input.paneo{width:100%; margin:0; height:16px;}
+  .tira .cifra{font:var(--est-fs-xs)/1.2 var(--est-fuente-mono); color:var(--est-texto-3); white-space:nowrap;}
+  .tira .cuerpo{flex:1 1 0; display:flex; gap:3px; justify-content:center; min-height:120px; width:100%;}
+  /* el vúmetro va suelto en su caja: su alto no depende del tamaño del lienzo (que se ajusta al de la caja) */
+  .tira .caja-vu{position:relative; width:10px; flex:none;} .tira.maestro .caja-vu{width:16px;}
+  .tira canvas.vu{position:absolute; inset:0; width:100%; height:100%; border-radius:2px; cursor:pointer;}
+  .tira input.fader{writing-mode:vertical-lr; direction:rtl; width:22px; height:100%; margin:0;}
+  .tira .botones{display:flex; gap:2px;}
+  .tira.muda .cuerpo{opacity:.45;}
+  .tira .est-boton.on{color:var(--est-peligro);}
+  .tira .est-boton.solo.on{color:var(--est-aviso);}
 </style>
+<link rel="stylesheet" href="video-movil.css"><!-- la cara de celular (CapCut): solo rige con body.m-on -->
 </head>
 <body data-movil-izq="#izq" data-movil-der="#der">
 <header class="est-cabecera">
@@ -182,7 +236,8 @@
       <div class="est-segmentado" id="filtro-medio">
         <button class="on" data-f="videos">Videos</button><button data-f="imagenes">Fotos</button><button data-f="audios">Audio</button>
       </div>
-      <div class="est-nota">Arrastra a la línea de tiempo o haz doble clic para ponerlo en el cabezal.</div>
+      <div id="filtros-carpeta" style="margin-top:6px"></div>
+      <div class="est-nota">Arrastra a la línea de tiempo (también desde la Mediateca, en el otro panel) o haz doble clic para ponerlo en el cabezal.</div>
       <div class="lista-medios" id="lista-medios"></div>
     </div>
     <div class="est-panel__cuerpo oculto" id="p-texto">
@@ -220,6 +275,9 @@
       <div class="est-fila"><label>Resolución</label><select id="pr-res"><option value="1080">1080 p</option><option value="720">720 p</option></select></div>
       <div class="est-fila"><label>Cuadros/s</label><select id="pr-fps"><option>24</option><option>25</option><option selected>30</option><option>50</option><option>60</option></select></div>
       <div class="est-fila"><label>Tamaño</label><span id="pr-tam" class="est-cifra" style="text-align:left"></span></div>
+      <div class="est-fila"><label>Fondo</label><select id="pr-fondo"><option value="negro">Negro</option><option value="color">Color</option><option value="desenfoque">Desenfocado</option></select>
+        <input type="color" id="pr-fondo-color" value="#000000" style="flex:none;width:40px"></div>
+      <div class="est-fila" id="pr-fondo-fila-int"><label>Desenfoque</label><input type="range" id="pr-fondo-int" min="0" max="1" step="0.05" value="0.5"></div>
       <div class="est-seccion__titulo" style="margin-top:8px">Pistas</div>
       <div class="rejilla2">
         <button class="est-boton est-boton--borde" data-pista="video"><i class="ico" data-ico="mas"></i>Video</button>
@@ -227,13 +285,16 @@
         <button class="est-boton est-boton--borde" data-pista="audio"><i class="ico" data-ico="mas"></i>Audio</button>
         <button class="est-boton" id="b-nuevo"><i class="ico" data-ico="papelera"></i>Proyecto nuevo</button>
       </div>
+      <div class="est-seccion__titulo" style="margin-top:8px">Guías</div>
+      <div class="guia-lista" id="lista-guias"></div>
       <div class="est-seccion__titulo" style="margin-top:8px">Atajos</div>
       <div class="est-nota" style="line-height:1.9">
         <kbd>Espacio</kbd> reproducir · <kbd>J</kbd><kbd>K</kbd><kbd>L</kbd> atrás, pausa, adelante ·
         <kbd>←</kbd><kbd>→</kbd> cuadro (<kbd>Mayús</kbd> 1 s) · <kbd>↑</kbd><kbd>↓</kbd> corte anterior/siguiente ·
         <kbd>S</kbd> dividir · <kbd>Supr</kbd> borrar · <kbd>Mayús</kbd>+<kbd>Supr</kbd> borrar y cerrar el hueco ·
         <kbd>Ctrl</kbd>+<kbd>C</kbd>/<kbd>X</kbd>/<kbd>V</kbd> · <kbd>Ctrl</kbd>+<kbd>A</kbd> todo ·
-        <kbd>M</kbd> marcador · <kbd>+</kbd><kbd>−</kbd> zoom · <kbd>Z</kbd> ajustar · <kbd>R</kbd> modo ondulado ·
+        <kbd>M</kbd> guía (doble clic en la regla para nombrarla) · <kbd>V</kbd> selección · <kbd>C</kbd> cuchilla · <kbd>B</kbd> espaciador ·
+        <kbd>I</kbd><kbd>O</kbd> entrada y salida de la zona · <kbd>+</kbd><kbd>−</kbd> zoom · <kbd>Z</kbd> ajustar · <kbd>R</kbd> modo ondulado ·
         <kbd>Ctrl</kbd>+<kbd>S</kbd> guardar
       </div>
     </div>
@@ -247,7 +308,7 @@
       <button class="est-boton est-boton--icono" id="b-inicio" title="Al inicio (Inicio)"><i class="ico" data-ico="marca-inicio"></i></button>
       <button class="est-boton est-boton--icono" id="b-play" title="Reproducir (Espacio)"><i class="ico" data-ico="reproducir"></i></button>
       <button class="est-boton est-boton--icono" id="b-fin" title="Al final (Fin)"><i class="ico" data-ico="marca-fin"></i></button>
-      <span id="tc">0:00.00 <small>/ 0:00.00</small></span>
+      <span id="tc" title="Clic para escribir un tiempo e ir ahí">0:00.00 <small>/ 0:00.00</small></span>
       <span class="est-empuje"></span>
       <span class="est-nota" id="aviso-visor"></span>
       <button class="est-boton est-boton--icono" id="b-zonas" title="Zonas seguras de redes"><i class="ico" data-ico="zonas"></i></button>
@@ -256,22 +317,41 @@
   </main>
 
   <aside id="der" class="est-panel">
-    <div class="est-panel__cabecera"><span class="est-panel__titulo"><i class="ico ico--sm" data-ico="propiedades"></i>Propiedades</span></div>
+    <div class="est-pestanas" id="pestanas-der">
+      <button class="est-pestana on" data-p="propiedades">Propiedades</button>
+      <button class="est-pestana" data-p="mezclador" title="Volumen, balance y nivel de cada pista">Mezclador</button>
+    </div>
     <div class="est-panel__cuerpo" id="propiedades"></div>
+    <div class="est-panel__cuerpo oculto" id="mezclador"></div>
   </aside>
 
   <div id="divisor" title="Arrastra para cambiar el alto de la línea de tiempo"></div>
 
   <section id="linea" class="est-linea-tiempo">
     <div id="herr-linea">
+      <div class="est-segmentado" id="herramientas" title="Herramienta de la línea de tiempo">
+        <button class="on" data-h="sel" title="Selección (V): mover, recortar y elegir"><i class="ico" data-ico="seleccion"></i></button>
+        <button data-h="cuchilla" title="Cuchilla (C): clic en un clip para cortarlo ahí; con Mayús, todas las pistas"><i class="ico" data-ico="cortar"></i></button>
+        <button data-h="espaciador" title="Espaciador (B): arrastra para correr todo lo que sigue; con Ctrl, solo esa pista"><i class="ico" data-ico="ajustar"></i></button>
+      </div>
+      <select id="modo-edicion" title="Al soltar o pegar: Normal se pone en el primer hueco; Insertar corre lo que sigue; Sobrescribir tapa lo que haya">
+        <option value="normal">Normal</option><option value="insertar">Insertar</option><option value="sobrescribir">Sobrescribir</option></select>
+      <span class="est-sep"></span>
       <button class="est-boton est-boton--icono" id="b-dividir" title="Dividir en el cabezal (S)"><i class="ico" data-ico="cortar"></i></button>
       <button class="est-boton est-boton--icono" id="b-borrar" title="Borrar (Supr); con Mayús cierra el hueco"><i class="ico" data-ico="papelera"></i></button>
       <button class="est-boton est-boton--icono" id="b-marcador" title="Marcador (M)"><i class="ico" data-ico="bandera"></i></button>
       <span class="est-sep"></span>
       <button class="est-boton est-boton--icono on" id="b-iman" title="Imán: ajustar a cortes, cabezal y marcadores" aria-pressed="true"><i class="ico" data-ico="iman"></i></button>
       <button class="est-boton" id="b-ondulado" title="Modo ondulado (R): recortar o borrar mueve lo que sigue" aria-pressed="false"><i class="ico" data-ico="capas"></i>Ondulado</button>
+      <div id="zona-herr"><span class="est-sep"></span><span class="est-nota" id="zona-info"></span>
+        <button class="est-boton est-boton--sm" id="b-levantar" title="Quitar lo de la zona y dejar el hueco">Levantar</button>
+        <button class="est-boton est-boton--sm" id="b-extraer" title="Quitar lo de la zona y cerrar el hueco">Extraer</button>
+        <button class="est-boton est-boton--icono est-boton--sm" id="b-sin-zona" title="Quitar la zona"><i class="ico ico--sm" data-ico="cerrar"></i></button></div>
       <span class="est-empuje"></span>
       <span class="est-nota" id="sel-info"></span>
+      <span class="est-sep"></span>
+      <button class="est-boton est-boton--icono" id="b-ver-minis" title="Fotogramas en los clips"><i class="ico" data-ico="imagen"></i></button>
+      <button class="est-boton est-boton--icono" id="b-ver-ondas" title="Ondas de audio en los clips"><i class="ico" data-ico="volumen"></i></button>
       <span class="est-sep"></span>
       <button class="est-boton est-boton--icono" id="b-alejar" title="Alejar (−)"><i class="ico" data-ico="alejar"></i></button>
       <input type="range" id="zoom" min="0" max="1" step="0.001" title="Zoom de la línea de tiempo">
@@ -284,6 +364,8 @@
         <div id="pistas"></div>
         <div id="banda-sel"></div>
         <div class="guia-iman" id="guia-iman"></div>
+        <div class="zona-linea" id="zona-linea"></div>
+        <div class="linea-corte" id="linea-corte"></div>
         <div class="est-cabezal" id="cabezal"></div>
       </div>
     </div>
@@ -343,6 +425,8 @@ const ASPECTOS = {
   "1:1":  {nombre:"1:1",  w:1080, h:1080, sub:"Feed cuadrado"},
   "4:5":  {nombre:"4:5",  w:1080, h:1350, sub:"Feed vertical"},
   "16:9": {nombre:"16:9", w:1920, h:1080, sub:"YouTube, X, prensa"},
+  "4:3":  {nombre:"4:3",  w:1440, h:1080, sub:"Pantalla clásica, presentaciones"},
+  "3:4":  {nombre:"3:4",  w:1080, h:1440, sub:"Vertical clásico"},
 };
 /* Métricas de libass por familia (de /api/video-config → tipografias, leídas de los MISMOS archivos que usa el
    render): escala = cuerpo en px por cada px de \fs (unitsPerEm / (winAscent + winDescent)), asc = dónde cae la
@@ -392,7 +476,10 @@ function proyectoNuevo(){
 }
 let P = proyectoNuevo();
 const U = {sel:new Set(), t:0, pps:60, iman:true, ondulado:false, reproduciendo:false, velocidad:1,
-  zonas:false, portapapeles:null, sucio:false, calidad:0.5};
+  zonas:false, portapapeles:null, sucio:false, calidad:0.5,
+  herr:"sel", modo:"normal", zona:null};   // herramienta, modo al soltar y zona de entrada/salida (como Kdenlive)
+{ let v = {}; try{ v = JSON.parse(localStorage.getItem("kuyuy_vista")) || {}; }catch(_){ }
+  U.verMinis = v.minis !== false; U.verOndas = v.ondas !== false; U.der = v.der === "mezclador" ? "mezclador" : "propiedades"; }
 const pista = id => P.pistas.find(p => p.id === id);
 const clip = id => P.clips.find(c => c.id === id);
 const finClip = c => c.inicio + c.duracion;
@@ -459,12 +546,56 @@ function elemento(c){
   el.preload = "auto"; el.playsInline = true; el.src = urlMedio(c.origen);
   el.onseeked = () => pedirCuadro();
   el.onloadeddata = () => pedirCuadro();
-  e = {el, origen:c.origen, gain:null};
+  e = {el, origen:c.origen, gain:null, bus:null};
   const ctx = audioCtx();
-  if(ctx){ try{ const src = ctx.createMediaElementSource(el); e.gain = ctx.createGain(); src.connect(e.gain).connect(ctx.destination); }catch(_){ } }
+  if(ctx){ try{ const src = ctx.createMediaElementSource(el); e.gain = ctx.createGain(); src.connect(e.gain); conectarBus(e, c.pista); }catch(_){ } }
   if(!e.gain) el.muted = true;
   ELS.set(c.id, e);
   return el;
+}
+/* ---------------- Mezclador (por pista, como el de Kdenlive) ----------------
+   clip → ganancia del clip (volumen, fundidos, mute, solo, ducking) → bus de su pista → maestro → altavoces.
+   Bus: volumen de la pista y balance (dos ganancias, una por canal: montaje.py hace lo mismo con «pan»).
+   Cada bus y el maestro llevan un medidor (un analizador por canal) para los vúmetros. */
+const DB_MIN = -60;
+const gananciaDeDb = d => d <= DB_MIN ? 0 : Math.pow(10, d / 20);
+const dbDeGanancia = g => g <= 0.001 ? DB_MIN : clamp(20 * Math.log10(g), DB_MIN, 6);
+const fmtDb = g => { if(g <= 0.001) return "−∞"; const v = Math.round(20 * Math.log10(g) * 10) / 10;
+  return (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(1).replace(".", ",") + " dB"; };
+const fmtPan = v => Math.abs(v) < 0.005 ? "C" : (v < 0 ? "I " : "D ") + Math.round(Math.abs(v) * 100);
+const volPista = p => p.volumen == null ? 1 : p.volumen;
+const panPista = p => p.pan || 0;
+const Mezcla = {
+  buses:new Map(), maestro:null,
+  medidor(ctx, nodo){
+    const sp = ctx.createChannelSplitter(2); nodo.connect(sp);
+    const an = [0, 1].map(i => { const a = ctx.createAnalyser(); a.fftSize = 1024; sp.connect(a, i); return a; });
+    return {an, nivel:[-120, -120], ret:[-120, -120], tRet:[0, 0], sat:false, t:0};
+  },
+  salida(ctx){
+    if(!this.maestro){ const g = ctx.createGain(); g.connect(ctx.destination); this.maestro = {g, med:this.medidor(ctx, g)}; }
+    return this.maestro.g;
+  },
+  bus(ctx, id){
+    let b = this.buses.get(id); if(b) return b;
+    // la entrada fuerza dos canales: una fuente mono se reparte a los dos antes del balance
+    const ent = ctx.createGain(); ent.channelCount = 2; ent.channelCountMode = "explicit"; ent.channelInterpretation = "speakers";
+    const sp = ctx.createChannelSplitter(2), gi = ctx.createGain(), gd = ctx.createGain(), mg = ctx.createChannelMerger(2);
+    ent.connect(sp); sp.connect(gi, 0); sp.connect(gd, 1); gi.connect(mg, 0, 0); gd.connect(mg, 0, 1);
+    mg.connect(this.salida(ctx));
+    b = {ent, gi, gd, med:this.medidor(ctx, mg)}; this.buses.set(id, b); this.aplicar(id); return b;
+  },
+  aplicar(id){
+    const b = this.buses.get(id), p = pista(id); if(!b || !p) return;
+    const pan = panPista(p);
+    b.ent.gain.value = volPista(p); b.gi.gain.value = Math.min(1, 1 - pan); b.gd.gain.value = Math.min(1, 1 + pan);
+  },
+  aplicarTodo(){ for(const id of this.buses.keys()) this.aplicar(id); },
+};
+function conectarBus(e, pistaId){
+  if(!e.gain || !actx || e.bus === pistaId) return;
+  try{ e.gain.disconnect(); }catch(_){ }
+  e.gain.connect(Mezcla.bus(actx, pistaId).ent); e.bus = pistaId;
 }
 function liberar(id){ const e = ELS.get(id); if(!e) return; try{ e.el.pause(); e.el.removeAttribute("src"); e.el.load(); }catch(_){ } ELS.delete(id); }
 
@@ -526,32 +657,123 @@ function alfaFundido(local, dur, fi, fo){
 /* Geometría de un clip visual en el cuadro W×H en su tiempo local (cubrir/contener × Ken Burns + deslizar). */
 function geometria(c, local, p, sw, sh, W, H){
   const rc = c.recorte || {x:0, y:0, w:1, h:1};
-  const cw = Math.max(2, sw * rc.w), ch = Math.max(2, sh * rc.h);
+  // El recorte es del original; con giro de 90° o 270° el ancho y el alto se cruzan para encajar (montaje.py).
+  const cw0 = Math.max(2, sw * rc.w), ch0 = Math.max(2, sh * rc.h);
+  const giro = giroDe(c), cruza = giro === 90 || giro === 270;
+  const cw = cruza ? ch0 : cw0, ch = cruza ? cw0 : ch0;
   const s0 = (c.encaje === "contener" ? Math.min : Math.max)(W / cw, H / ch);
   const k = clamp(local / Math.max(c.duracion, EPS), 0, 1);
   const a = c.kb.ini, b = c.kb.fin || c.kb.ini;
-  const e = a.escala + (b.escala - a.escala) * k;
+  const an = animEn(c, local, W, H);
+  const e = (a.escala + (b.escala - a.escala) * k) * an.escala;
   const dw = cw * s0 * e, dh = ch * s0 * e;
-  let x = (W - dw) / 2 + (a.x + (b.x - a.x) * k) * W;
-  const y = (H - dh) / 2 + (a.y + (b.y - a.y) * k) * H;
+  let x = (W - dw) / 2 + (a.x + (b.x - a.x) * k) * W + an.dx;
+  const y = (H - dh) / 2 + (a.y + (b.y - a.y) * k) * H + an.dy;
   if(p && p.entra === "deslizar") x += W * (1 - clamp(local / p.dEntra, 0, 1));
-  return {sx:sw * rc.x, sy:sh * rc.y, cw, ch, x, y, dw, dh};
+  // iw×ih: el rectángulo del material antes de girarlo (el que se dibuja dentro de la transformación).
+  return {sx:sw * rc.x, sy:sh * rc.y, cw:cw0, ch:ch0, x, y, dw, dh, iw:cruza ? dh : dw, ih:cruza ? dw : dh,
+    giro, rot:+c.rotacion || 0, fh:!!(c.espejo && c.espejo.h), fv:!!(c.espejo && c.espejo.v), alfa:an.alfa};
 }
+/* ---- Lo traído de CapCut (2026-12-19): las fórmulas son las de montaje.py (ver su cabecera) ---- */
+const ANIMACIONES = [["fundido","Aparecer"],["deslizar_izq","Desde la izquierda"],["deslizar_der","Desde la derecha"],
+  ["deslizar_arriba","Desde arriba"],["deslizar_abajo","Desde abajo"],["acercar","Acercar"],["alejar","Alejar"]];
+const giroDe = c => [0, 90, 180, 270].includes(+c.giro) ? +c.giro : 0;
+/* Animación de entrada y de salida de un clip en su tiempo local: alfa, escala y desplazamiento (px del cuadro).
+   Entrada: q = local/dur; salida: q = (duración − local)/dur; suavizado e = 1 − (1 − q)³. En un texto el ASS
+   (\move, \t) es lineal: `lineal` evita el suavizado para que la vista previa diga lo mismo. */
+function animEn(c, local, W, H, lineal){
+  const r = {alfa:1, escala:1, dx:0, dy:0}, an = c.anim; if(!an) return r;
+  const una = (d, q) => {
+    if(!d || !d.tipo || !(d.dur > 0)) return;
+    q = clamp(q, 0, 1); const e = lineal ? q : 1 - Math.pow(1 - q, 3);
+    switch(d.tipo){
+      case "fundido": r.alfa *= q; break;
+      case "deslizar_izq": r.dx -= W * (1 - e); break;
+      case "deslizar_der": r.dx += W * (1 - e); break;
+      case "deslizar_arriba": r.dy -= H * (1 - e); break;
+      case "deslizar_abajo": r.dy += H * (1 - e); break;
+      case "acercar": r.escala *= 0.6 + 0.4 * e; r.alfa *= q; break;
+      case "alejar": r.escala *= 1.4 - 0.4 * e; r.alfa *= q; break;
+    }
+  };
+  if(an.entrada) una(an.entrada, local / Math.max(an.entrada.dur, EPS));
+  if(an.salida) una(an.salida, (c.duracion - local) / Math.max(an.salida.dur, EPS));
+  return r;
+}
+/* Temperatura como montaje.py (colorchannelmixer rr, bb): una matriz SVG por valor entero, creada al pedirla. */
+function filtroTemp(temp){
+  const k = Math.round(clamp(+temp || 0, -100, 100)); if(Math.abs(k) < 1) return "";
+  const id = "kuyuy-temp-" + (k < 0 ? "m" + (-k) : k);
+  if(!document.getElementById(id)){
+    let svg = document.getElementById("kuyuy-filtros");
+    if(!svg){ svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); svg.id = "kuyuy-filtros";
+      svg.setAttribute("width", "0"); svg.setAttribute("height", "0"); svg.style.position = "absolute"; document.body.appendChild(svg); }
+    const R = 1 + 0.25 * k / 100, B = 1 - 0.25 * k / 100;
+    svg.insertAdjacentHTML("beforeend", `<filter id="${id}" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="${R} 0 0 0 0  0 1 0 0 0  0 0 ${B} 0 0  0 0 0 1 0"/></filter>`);
+  }
+  return ` url(#${id})`;
+}
+/* Ruido de grano: una tesela gris al azar (se cambia de posición en cada cuadro, como allf=t). */
+let TESELA_GRANO = null;
+function teselaGrano(){
+  if(TESELA_GRANO) return TESELA_GRANO;
+  const cv = document.createElement("canvas"); cv.width = cv.height = 192;
+  const x = cv.getContext("2d"), im = x.createImageData(192, 192);
+  for(let i = 0; i < im.data.length; i += 4){ const v = 128 + (Math.random() - 0.5) * 255; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255; }
+  x.putImageData(im, 0, 0); return (TESELA_GRANO = cv);
+}
+/* Dibuja un clip visual con su geometría (giro, espejo y rotación alrededor de su centro), sus ajustes de color,
+   viñeta, desenfoque y grano. `escala` = la del lienzo (los filtros CSS van en píxeles del lienzo). */
+function dibujarVisual(ctx, el, c, g, escala, W, H){
+  const aj = c.ajustes || {}, ef = c.efectos || {};
+  let filtro = "";
+  if((aj.br ?? 100) !== 100 || (aj.ct ?? 100) !== 100 || (aj.sat ?? 100) !== 100)
+    filtro = `brightness(${(1 + ((aj.br ?? 100) - 100) / 100).toFixed(3)}) contrast(${((aj.ct ?? 100) / 100).toFixed(3)}) saturate(${((aj.sat ?? 100) / 100).toFixed(3)})`;
+  filtro += filtroTemp(aj.temp);
+  if(+ef.desenfoque > 0.5) filtro += ` blur(${(ef.desenfoque / 100 * 0.03 * Math.max(W, H) * escala).toFixed(2)}px)`;
+  if(filtro) ctx.filter = filtro.trim();
+  ctx.translate(g.x + g.dw / 2, g.y + g.dh / 2);
+  if(g.rot) ctx.rotate(g.rot * Math.PI / 180);
+  if(g.fh || g.fv) ctx.scale(g.fh ? -1 : 1, g.fv ? -1 : 1);
+  if(g.giro) ctx.rotate(g.giro * Math.PI / 180);
+  try{ ctx.drawImage(el, g.sx, g.sy, g.cw, g.ch, -g.iw / 2, -g.ih / 2, g.iw, g.ih); }catch(_){ }
+  ctx.filter = "none";
+  if(+aj.vin > 0.5){   // viñeta (vignette de ffmpeg): oscurece hacia las esquinas del material
+    const r = Math.hypot(g.iw, g.ih) / 2, gr = ctx.createRadialGradient(0, 0, r * (0.75 - 0.35 * aj.vin / 100), 0, 0, r);
+    gr.addColorStop(0, "rgba(0,0,0,0)"); gr.addColorStop(1, `rgba(0,0,0,${(0.25 + 0.65 * aj.vin / 100).toFixed(3)})`);
+    ctx.fillStyle = gr; ctx.fillRect(-g.iw / 2, -g.ih / 2, g.iw, g.ih);
+  }
+  if(+ef.grano > 0.5){
+    const t = teselaGrano(), a0 = ctx.globalAlpha; ctx.globalAlpha = a0 * clamp(ef.grano / 100 * 0.6, 0, 0.6);
+    ctx.globalCompositeOperation = "overlay"; const pat = ctx.createPattern(t, "repeat");
+    pat.setTransform(new DOMMatrix().translate(Math.random() * 192, Math.random() * 192).scale(1 / escala));
+    ctx.fillStyle = pat; ctx.fillRect(-g.iw / 2, -g.ih / 2, g.iw, g.ih);
+    ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = a0;
+  }
+}
+/* La pista de video más baja (la que se compone primero): la del fondo desenfocado. */
+function pistaBase(){ const v = P.pistas.filter(p => p.tipo === "video"); return v.length ? v[v.length - 1].id : null; }
 function tamTexto(t, W, H){ return t.tam || Math.round(TAM_DEFECTO[t.estilo || "libre"] * (H >= W ? H : H * 1.4)); }
 /* En ASS el tamaño (\fs) es el alto de línea (winAscent + winDescent); en el lienzo, el cuerpo: metrica().escala.
    Pesos como el ASS de montaje.py: el rótulo (nombre) va en el estilo Titulo sin negrita; el resto, en negrita
    (\b1 o el estilo Texto, que es negrita). */
 function fuenteCanvas(fam, peso, tam){ return `${peso} ${tam * metrica(fam).escala}px "${fam}", sans-serif`; }
 function estiloTexto(t){
-  if(t.estilo === "titular") return {fam:fuenteTitular(), peso:700};
-  return {fam:fuenteTexto(), peso:700};
+  const fam = t.fuente === "titular" ? fuenteTitular() : t.fuente === "texto" ? fuenteTexto()
+    : t.estilo === "titular" ? fuenteTitular() : fuenteTexto();
+  return {fam, peso:t.negrita === false ? 400 : 700, cursiva:!!t.cursiva};
 }
+const hexOk = v => typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v);
 
 function dibujarTexto(ctx, c, local, alfa, W, H){
   const t = c.texto || {}; const tam = tamTexto(t, W, H);
+  // Animación de entrada y salida (lineal, como \move y \t del ASS), alrededor del punto del texto.
+  const an = animEn(c, local, W, H, true);
   const x = (t.x ?? 0.5) * W, y = (t.y ?? 0.5) * H;
-  const col = t.color ? colorRol(t.color) : colorRol("texto");
-  ctx.save(); ctx.globalAlpha = alfa; ctx.textBaseline = "alphabetic"; ctx.textAlign = "left";
+  const col = hexOk(t.color_hex) ? t.color_hex : t.color ? colorRol(t.color) : colorRol("texto");
+  ctx.save(); ctx.globalAlpha = alfa * an.alfa; ctx.textBaseline = "alphabetic"; ctx.textAlign = "left";
+  if(an.dx || an.dy) ctx.translate(an.dx, an.dy);
+  if(an.escala !== 1){ ctx.translate(x, y); ctx.scale(an.escala, an.escala); ctx.translate(-x, -y); }
   if(t.estilo === "rotulo"){
     // \an1–3: la línea apoya su borde inferior en y (el cargo, debajo); caja opaca = BorderStyle 3 con \bord.
     const tc = Math.max(12, Math.floor(tam * 0.72));
@@ -566,8 +788,11 @@ function dibujarTexto(ctx, c, local, alfa, W, H){
       ctx.fillStyle = l.color; ctx.fillText(l.txt, x0, l.base - l.tam + metrica(l.fam).asc * l.tam); });
     ctx.restore(); return;
   }
-  const {fam, peso} = estiloTexto(t);
-  ctx.font = fuenteCanvas(fam, peso, tam);
+  const {fam, peso, cursiva} = estiloTexto(t);
+  ctx.font = (cursiva ? "italic " : "") + fuenteCanvas(fam, peso, tam);
+  if("letterSpacing" in ctx) ctx.letterSpacing = (clamp(+t.espaciado || 0, -10, 40)) + "px";
+  const trazo = t.trazo && hexOk(t.trazo.color) && +t.trazo.ancho > 0 ? t.trazo : null;
+  const sombra = !t.caja && t.sombra && hexOk(t.sombra.color) && +t.sombra.dist > 0 ? t.sombra : null;
   // Palabras con su tiempo (subtítulos): la que suena en acento.
   let palabras = null, actual = -1;
   if(t.palabras && t.palabras.length && !(t.contenido || "").trim()){
@@ -583,9 +808,14 @@ function dibujarTexto(ctx, c, local, alfa, W, H){
   lineas.forEach((ln, i) => {
     const w = ctx.measureText(ln).width; const top = y0 + i * alto, base = top + asc;
     const x0 = al === "izq" ? x : al === "der" ? x - w : x - w / 2;
-    if(t.caja){ const pad = Math.max(6, Math.floor(tam / 4)); ctx.save(); ctx.globalAlpha = alfa * 0.84;
-      ctx.fillStyle = colorRol("fondo"); ctx.fillRect(x0 - pad, top - pad, w + 2 * pad, tam + 2 * pad); ctx.restore(); }
-    if(t.estilo === "subtitulo" && !t.caja){ ctx.lineJoin = "round"; ctx.lineWidth = 2 * Math.max(2, Math.floor(tam / 18));
+    if(t.caja){ const pad = Math.max(6, Math.floor(tam / 4)); ctx.save();
+      ctx.globalAlpha = alfa * an.alfa * clamp(t.caja_opacidad ?? 0.84, 0, 1);
+      ctx.fillStyle = hexOk(t.caja_color) ? t.caja_color : colorRol("fondo"); ctx.fillRect(x0 - pad, top - pad, w + 2 * pad, tam + 2 * pad); ctx.restore(); }
+    if(sombra){ ctx.save(); ctx.fillStyle = sombra.color; const d = clamp(+sombra.dist, 0, 30);
+      if(trazo){ ctx.lineJoin = "round"; ctx.lineWidth = 2 * clamp(+trazo.ancho, 0, 30); ctx.strokeStyle = sombra.color; ctx.strokeText(ln, x0 + d, base + d); }
+      ctx.fillText(ln, x0 + d, base + d); ctx.restore(); }
+    if(trazo){ ctx.lineJoin = "round"; ctx.lineWidth = 2 * clamp(+trazo.ancho, 0, 30); ctx.strokeStyle = trazo.color; ctx.strokeText(ln, x0, base); }
+    else if(t.estilo === "subtitulo" && !t.caja){ ctx.lineJoin = "round"; ctx.lineWidth = 2 * Math.max(2, Math.floor(tam / 18));
       ctx.strokeStyle = colorRol("fondo"); ctx.strokeText(ln, x0, base); }
     if(palabras && actual >= 0){
       // Dibuja palabra por palabra para teñir la actual.
@@ -627,8 +857,11 @@ function partirLineas(ctx, texto, ancho){
 function componer(ctx, t, escala){
   const W = P.ancho, H = P.alto;
   ctx.save(); ctx.setTransform(escala, 0, 0, escala, 0, 0);
-  ctx.fillStyle = css("--exc-negro") || "black"; ctx.fillRect(0, 0, W, H);
+  const fondo = P.fondo || {};
+  ctx.fillStyle = fondo.tipo === "color" && /^#[0-9a-f]{6}$/i.test(fondo.color || "") ? fondo.color : (css("--exc-negro") || "black");
+  ctx.fillRect(0, 0, W, H);
   const plan = planificarTransiciones();
+  const base = fondo.tipo === "desenfoque" ? pistaBase() : null;
   const pistasVideo = P.pistas.filter(p => p.tipo === "video" && !p.oculta).reverse();
   for(const pv of pistasVideo){
     const lista = P.clips.filter(c => c.pista === pv.id && visual(c)).sort((a, b) => a.inicio - b.inicio);
@@ -638,16 +871,26 @@ function componer(ctx, t, escala){
       const el = elemento(c); if(!el) continue;
       const sw = c.tipo === "imagen" ? el.naturalWidth : el.videoWidth, sh = c.tipo === "imagen" ? el.naturalHeight : el.videoHeight;
       if(!sw || !sh || (c.tipo === "video" && el.readyState < 2)) continue;
-      let a = (c.opacidad ?? 1) * alfaFundido(local, c.duracion, p.fi, p.fo);
-      if(p.fo > 0.01 && local >= c.duracion) a = 0;
-      if(a <= 0.003) continue;
+      const fund = alfaFundido(local, c.duracion, p.fi, p.fo);
+      if(p.fo > 0.01 && local >= c.duracion) continue;
+      if(c.pista === base && fund > 0.003){
+        // Fondo desenfocado (como CapCut): copia «cubrir» del clip, sin movimiento, desenfocada a toda la pantalla.
+        const rc = c.recorte || {x:0, y:0, w:1, h:1}, cr = giroDe(c) % 180 ? [sh * rc.h, sw * rc.w] : [sw * rc.w, sh * rc.h];
+        const s = Math.max(W / cr[0], H / cr[1]), bw = cr[0] * s, bh = cr[1] * s;
+        const S = (10 + 50 * clamp(+((P.fondo || {}).intensidad ?? 0.5), 0, 1)) * escala;
+        ctx.save(); ctx.globalAlpha = fund; ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip();
+        ctx.filter = `blur(${S.toFixed(2)}px)`;
+        dibujarVisual(ctx, el, Object.assign({}, c, {efectos:null, ajustes:null}), {sx:sw * rc.x, sy:sh * rc.y, cw:sw * rc.w, ch:sh * rc.h,
+          x:(W - bw) / 2, y:(H - bh) / 2, dw:bw, dh:bh, iw:giroDe(c) % 180 ? bh : bw, ih:giroDe(c) % 180 ? bw : bh,
+          giro:giroDe(c), rot:0, fh:!!(c.espejo && c.espejo.h), fv:!!(c.espejo && c.espejo.v)}, escala, W, H);
+        ctx.restore();
+      }
       const g = geometria(c, Math.min(local, c.duracion), p, sw, sh, W, H);
+      const a = (c.opacidad ?? 1) * fund * g.alfa;
+      if(a <= 0.003) continue;
       ctx.save(); ctx.globalAlpha = a;
-      const aj = c.ajustes || {};
-      if((aj.br ?? 100) !== 100 || (aj.ct ?? 100) !== 100 || (aj.sat ?? 100) !== 100)
-        ctx.filter = `brightness(${(1 + ((aj.br ?? 100) - 100) / 100).toFixed(3)}) contrast(${((aj.ct ?? 100) / 100).toFixed(3)}) saturate(${((aj.sat ?? 100) / 100).toFixed(3)})`;
       if(p.entra === "barrido" && local < p.dEntra){ ctx.beginPath(); ctx.rect(g.x, 0, g.dw * clamp(local / p.dEntra, 0, 1), H); ctx.clip(); }
-      try{ ctx.drawImage(el, g.sx, g.sy, g.cw, g.ch, g.x, g.y, g.dw, g.dh); }catch(_){ }
+      dibujarVisual(ctx, el, c, g, escala, W, H);
       ctx.restore();
     }
   }
@@ -691,9 +934,14 @@ function sincronizar(t, enMarcha){
     const activo = local >= -0.25 && local < c.duracion + ext && !pp.oculta;
     if(!activo){ const e = ELS.get(c.id); if(e && !e.el.paused) e.el.pause(); continue; }
     const el = elemento(c), e = ELS.get(c.id);
-    const deseado = c.entrada + clamp(local, 0, c.duracion + ext) * c.velocidad;
+    // Congelar: siempre el cuadro de la entrada. Revertir: el tramo del original recorrido de su final a su comienzo.
+    const quieto = c.congelar || c.invertir;
+    const deseado = c.congelar ? c.entrada
+      : c.invertir ? c.entrada + Math.max(0, c.duracion * c.velocidad - clamp(local, 0, c.duracion) * c.velocidad - 1 / P.fps)
+      : c.entrada + clamp(local, 0, c.duracion + ext) * c.velocidad;
     if(e && e.gain){
-      let g = (c.silencio || enmudecida(pp)) ? 0 : c.volumen;
+      conectarBus(e, c.pista);
+      let g = (c.silencio || enmudecida(pp) || quieto) ? 0 : c.volumen;
       const l = Math.max(0, local);
       if(p.afi > 0.01) g *= clamp(l / p.afi, 0, 1);
       if(p.aext > 0.01){ if(l > c.duracion) g *= clamp(1 - (l - c.duracion) / p.aext, 0, 1); }
@@ -701,7 +949,11 @@ function sincronizar(t, enMarcha){
       if(c.ducking && voz) g *= 0.3;
       e.gain.gain.value = g;
     }
-    if(enMarcha && local >= 0){
+    if(enMarcha && local >= 0 && quieto){
+      // Sin reproducción hacia atrás en el navegador: se busca el cuadro (a saltos de 1/12 s para no ahogar al decodificador).
+      if(!el.paused) el.pause();
+      if(c.congelar ? Math.abs(el.currentTime - deseado) > 0.015 : (!el.seeking && Math.abs(el.currentTime - deseado) > 1 / 12)) el.currentTime = deseado;
+    }else if(enMarcha && local >= 0){
       el.playbackRate = clamp(c.velocidad * U.velocidad, 0.0625, 16);
       if(el.paused){ el.currentTime = deseado; el.play().catch(() => {}); }
       else if(Math.abs(el.currentTime - deseado) > 0.25) el.currentTime = deseado;
@@ -876,7 +1128,25 @@ function rectEnVisor(c, t){
     if(igual) return [kb.ini, kb.fin];
     return [(U.t - c.inicio) < c.duracion / 2 ? kb.ini : kb.fin];
   }
+  // Dos dedos (celular): pellizcar escala y girar rota lo elegido, como en CapCut. Un dedo sigue moviendo.
+  const toques = new Map(); let pinza = null;
+  const medida = () => { const [a, b] = [...toques.values()];
+    return {d:Math.hypot(b.x - a.x, b.y - a.y) || 1, ang:Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI}; };
+  const soltar = ev => { toques.delete(ev.pointerId);
+    if(pinza && toques.size < 2){ pinza = null; arr = null; cambio({sinLinea:true}); } };
+  m.addEventListener("pointercancel", soltar);
+  m.addEventListener("pointerup", soltar);
   m.addEventListener("pointerdown", ev => {
+    toques.set(ev.pointerId, {x:ev.clientX, y:ev.clientY});
+    if(toques.size === 2 && arr && !bloqueado(arr.c)){
+      const c = arr.c, m0 = medida();
+      if(c.tipo === "texto") c.texto = JSON.parse(JSON.stringify(arr.orig)); else c.kb = JSON.parse(JSON.stringify(arr.orig));
+      pinza = {c, d0:m0.d, a0:m0.ang, tam0:tamTexto(c.texto || {}, P.ancho, P.alto), rot0:+c.rotacion || 0,
+        esc0:c.tipo === "texto" ? null : claves(c).map(kf => kf.escala)};
+      try{ m.setPointerCapture(ev.pointerId); }catch(_){ }
+      return;
+    }
+    if(toques.size > 1) return;
     const k = m.clientWidth / P.ancho, px = ev.offsetX / k, py = ev.offsetY / k;
     let c = U.sel.size === 1 ? clip([...U.sel][0]) : null;
     const r = c && rectEnVisor(c, U.t);
@@ -889,14 +1159,27 @@ function rectEnVisor(c, t){
     arr = {c, x:px, y:py, orig:JSON.parse(JSON.stringify(c.tipo === "texto" ? c.texto : c.kb))};
   });
   m.addEventListener("pointermove", ev => {
-    if(!arr) return;
+    if(toques.has(ev.pointerId)) toques.set(ev.pointerId, {x:ev.clientX, y:ev.clientY});
+    if(pinza){
+      if(toques.size < 2) return;
+      const md = medida(), f = md.d / pinza.d0, c = pinza.c;
+      if(c.tipo === "texto") c.texto.tam = clamp(Math.round(pinza.tam0 * f), 8, 400);
+      else{
+        claves(c).forEach((kf, i) => kf.escala = clamp(pinza.esc0[i] * f, 0.1, 8));
+        let r = pinza.rot0 + md.ang - pinza.a0; r = ((r + 540) % 360) - 180;
+        for(const recto of [-180, -90, 0, 90, 180]) if(Math.abs(r - recto) < 4) r = recto;   // se pega a los ángulos rectos
+        c.rotacion = Math.round(r);
+      }
+      pedirCuadro(); return;
+    }
+    if(!arr || toques.size > 1) return;
     const k = m.clientWidth / P.ancho, dx = (ev.offsetX / k - arr.x) / P.ancho, dy = (ev.offsetY / k - arr.y) / P.alto;
     const c = arr.c;
     if(c.tipo === "texto"){ c.texto.x = clamp(arr.orig.x + dx, 0, 1); c.texto.y = clamp(arr.orig.y + dy, 0, 1); }
     else { c.kb = JSON.parse(JSON.stringify(arr.orig)); for(const kf of claves(c)){ kf.x = clamp(kf.x + dx, -2, 2); kf.y = clamp(kf.y + dy, -2, 2); } }
     pedirCuadro();
   });
-  m.addEventListener("pointerup", () => { if(arr){ arr = null; cambio({sinLinea:true}); } });
+  m.addEventListener("pointerup", () => { if(arr && !pinza){ arr = null; cambio({sinLinea:true}); } });
   m.addEventListener("wheel", ev => {
     const c = U.sel.size === 1 ? clip([...U.sel][0]) : null; if(!c || bloqueado(c)) return;
     ev.preventDefault();
@@ -915,10 +1198,18 @@ const PPS_MIN = 4, PPS_MAX = 400;
 const ICONO_CLIP = {video:"video", imagen:"imagen", audio:"musica", texto:"texto"};
 function anchoLinea(){ return Math.max($("#tl-scroll").clientWidth - CABEZA(), (Math.max(duracionTotal(), 10) + 20) * U.pps); }
 
+/* V1 es la pista de video de abajo (la principal), como en Kdenlive; A1 y T1, las primeras de su tipo. */
+function insignias(){
+  const insignia = {};
+  for(const [tipo, l] of [["video", "V"], ["audio", "A"], ["texto", "T"]]){
+    const ps = P.pistas.filter(p => p.tipo === tipo); (tipo === "video" ? [...ps].reverse() : ps).forEach((p, i) => insignia[p.id] = l + (i + 1)); }
+  return insignia;
+}
 function pintarLinea(){
   const ancho = anchoLinea();
   $("#tl-interior").style.width = (ancho + CABEZA()) + "px";
   const cont = $("#pistas"); const plan = planificarTransiciones();
+  const insignia = insignias();
   cont.innerHTML = P.pistas.map(p => {
     const clips = P.clips.filter(c => c.pista === p.id).map(c => htmlClip(c, plan[c.id])).join("");
     const botones = [
@@ -929,13 +1220,13 @@ function pintarLinea(){
       `<button class="est-boton est-boton--icono est-boton--sm" data-acc="quitar" title="Quitar la pista (si está vacía)">${icono("cerrar", "ico--sm")}</button>`,
     ].join("");
     return `<div class="est-pista ${p.tipo}${p.bloqueada ? " bloqueada" : ""}" data-pista="${p.id}">
-      <div class="est-pista__cabeza">${icono(p.tipo === "audio" ? "musica" : p.tipo === "texto" ? "texto" : "pelicula", "ico--sm")}
+      <div class="est-pista__cabeza"><b class="insignia">${insignia[p.id]}</b>
         <span class="nombre" title="Doble clic para renombrar">${esc(p.nombre || p.id)}</span>${botones}</div>
       <div class="est-pista__carril" style="width:${ancho}px">${clips}
-        ${P.marcadores.map(m => `<div class="marcador" style="left:${m.t * U.pps}px"></div>`).join("")}</div></div>`;
+        ${P.marcadores.map(m => `<div class="marcador" style="left:${m.t * U.pps}px;border-left-color:${colorGuia(m)}"></div>`).join("")}</div></div>`;
   }).join("");
   for(const cv of cont.querySelectorAll("canvas.onda")) dibujarOnda(cv, clip(cv.dataset.id));
-  pintarRegla(); moverCabezal(); pintarSelInfo();
+  pintarRegla(); moverCabezal(); pintarSelInfo(); pintarZona(); pintarGuias(); pintarMezclador();
 }
 function htmlClip(c, p){
   const x = c.inicio * U.pps, w = Math.max(3, c.duracion * U.pps);
@@ -944,14 +1235,17 @@ function htmlClip(c, p){
   const oculto = (pista(c.pista) || {}).oculta ? " oculto" : "";
   const audio = c.tipo === "audio" || (c.tipo === "video" && (MED[c.origen] || {}).tipo === "video");
   const tr = c.transicion && c.transicion.dur > 0 ? `<div class="trans" style="width:${Math.min(w, c.transicion.dur * U.pps)}px" title="Transición: ${c.transicion.tipo}"></div>` : "";
-  const fi = p && p.fi > 0.01 && !c.transicion ? `<div class="fundido" style="left:0;width:${p.fi * U.pps}px"></div>` : "";
-  const fo = p && p.fo > 0.01 ? `<div class="fundido" style="right:0;width:${p.fo * U.pps}px"></div>` : "";
+  const fi = p && p.fi > 0.01 && !c.transicion ? `<div class="fundido entra" style="left:0;width:${p.fi * U.pps}px"></div>` : "";
+  const fo = p && p.fo > 0.01 ? `<div class="fundido sale" style="right:0;width:${p.fo * U.pps}px"></div>` : "";
+  // Asas de fundido en las esquinas de arriba (Kdenlive): se arrastran hacia dentro del clip
+  const asas = w > 40 ? `<div class="asa-fundido" data-f="entrada" style="left:${clamp((c.fundido_entrada || 0) * U.pps, 10, w - 10)}px" title="Arrastra: fundido de entrada"></div>`
+    + `<div class="asa-fundido" data-f="salida" style="left:${clamp(w - (c.fundido_salida || 0) * U.pps, 10, w - 10)}px" title="Arrastra: fundido de salida"></div>` : "";
   return `<div class="est-clip ${c.tipo}${U.sel.has(c.id) ? " sel" : ""}${oculto}" data-id="${c.id}" style="left:${x}px;width:${w}px"
     title="${esc(nombre)} · ${fmtT(c.inicio)} a ${fmtT(finClip(c))}">${tr}${fi}${fo}
-    ${tiraMiniaturas(c, w)}
+    ${U.verMinis ? tiraMiniaturas(c, w) : ""}
     <div class="rotulo">${icono(ICONO_CLIP[c.tipo], "ico--sm")}${esc(nombre)}${vel}</div>
-    ${audio && c.tipo !== "texto" ? `<canvas class="onda" data-id="${c.id}"></canvas>` : ""}
-    <div class="asa izq"></div><div class="asa der"></div></div>`;
+    ${U.verOndas && audio && c.tipo !== "texto" ? `<canvas class="onda" data-id="${c.id}"></canvas>` : ""}
+    <div class="asa izq"></div><div class="asa der"></div>${asas}</div>`;
 }
 /* Fotogramas del clip a lo largo de su ancho (GET api/fotograma: ffmpeg en el servidor, con caché; el navegador
    los guarda una hora). Una imagen fija: su miniatura repetida. Sin ffmpeg, la imagen falla y no se muestra. */
@@ -1000,7 +1294,12 @@ function pintarRegla(){
   }
   g.stroke();
   g.fillStyle = css("--est-aviso");
-  for(const m of P.marcadores){ const x = m.t * U.pps; g.beginPath(); g.moveTo(x, 12); g.lineTo(x + 7, 16); g.lineTo(x, 20); g.fill(); }
+  if(U.zona){ g.fillStyle = css("--est-acento-linea"); g.globalAlpha = .35;
+    g.fillRect(U.zona.a * U.pps, 0, (U.zona.b - U.zona.a) * U.pps, 7); g.globalAlpha = 1; }
+  g.font = "10px " + css("--est-fuente");
+  for(const m of P.marcadores){ const x = m.t * U.pps; g.fillStyle = colorGuia(m);
+    g.beginPath(); g.moveTo(x, 12); g.lineTo(x + 7, 16); g.lineTo(x, 20); g.fill();
+    if(m.nombre) g.fillText(m.nombre.slice(0, 28), x + 9, 21); }
   // Zona más allá del final del video
   const fin = duracionTotal() * U.pps;
   g.fillStyle = css("--est-acento-suave"); g.fillRect(0, h - 3, fin, 3);
@@ -1050,6 +1349,9 @@ function mostrarGuia(t){ const g = $("#guia-iman"); if(t === null){ g.style.disp
     if(!carril) return;
     ev.preventDefault();
     const x0 = ev.clientX, rect = carril.getBoundingClientRect();
+    const tEn = e => Math.max(0, (e.clientX - rect.left) / U.pps);
+    if(U.herr === "cuchilla"){ cortarEn(iman(tEn(ev), puntosIman(new Set())).t, ev.shiftKey ? null : el && el.dataset.id); return; }
+    if(U.herr === "espaciador"){ gesto = iniciarEspacio(el ? clip(el.dataset.id).inicio : tEn(ev), ev.ctrlKey || ev.metaKey ? carril.parentElement.dataset.pista : null, x0); return; }
     if(!el){   // banda de selección; un clic sin arrastrar mueve el cabezal
       gesto = {tipo:"banda", x0, y0:ev.clientY, sumar:ev.shiftKey || ev.ctrlKey || ev.metaKey, carrilX:rect.left, previa:new Set(U.sel)};
       return;
@@ -1059,6 +1361,11 @@ function mostrarGuia(t){ const g = $("#guia-iman"); if(t === null){ g.style.disp
     else if(!U.sel.has(id)) U.sel = new Set([id]);
     pintarSelInfo(); pintarPropiedades(); pedirCuadro();
     $$(".est-clip").forEach(e => e.classList.toggle("sel", U.sel.has(e.dataset.id)));
+    if(ev.target.classList.contains("asa-fundido")){
+      if(bloqueado(c)){ avisarBloqueo(); return; }
+      gesto = {tipo:"fundido", lado:ev.target.dataset.f, x0, id, orig:new Map([[id, JSON.parse(JSON.stringify(c))]]), movio:false, sigs:[]};
+      return;
+    }
     const modo = ev.target.classList.contains("izq") ? "izq" : ev.target.classList.contains("der") ? "der" : "mover";
     const ids = (modo === "mover" ? [...U.sel] : [id]).filter(i => !bloqueado(clip(i)));
     if(!ids.length){ if(modo !== "mover") avisarBloqueo(); return; }
@@ -1068,6 +1375,8 @@ function mostrarGuia(t){ const g = $("#guia-iman"); if(t === null){ g.style.disp
   window.addEventListener("pointermove", ev => {
     if(!gesto) return;
     if(gesto.tipo === "banda"){ banda(ev); return; }
+    if(gesto.tipo === "espacio"){ moverEspacio(ev); return; }
+    if(gesto.tipo === "fundido"){ moverFundido(ev); return; }
     const dtCrudo = (ev.clientX - gesto.x0) / U.pps;
     if(Math.abs(ev.clientX - gesto.x0) > 2) gesto.movio = true;
     if(!gesto.movio) return;
@@ -1124,6 +1433,49 @@ function mostrarGuia(t){ const g = $("#guia-iman"); if(t === null){ g.style.disp
     }
     if(g.movio){ pintarLinea(); cambio(); }
   });
+  /* Espaciador (Kdenlive): todo lo que empieza después del punto se corre junto, en todas las pistas sin candado
+     (con Ctrl, solo en la del clic). Hacia atrás llega hasta tocar lo que queda quieto. */
+  function iniciarEspacio(t0, soloPista, x0){
+    const mueven = P.clips.filter(c => !bloqueado(c) && (!soloPista || c.pista === soloPista) && c.inicio >= t0 - EPS);
+    if(!mueven.length){ toast("No hay clips después de ese punto"); return null; }
+    const ids = new Set(mueven.map(c => c.id));
+    let tope = Infinity;
+    for(const c of mueven){
+      const fines = P.clips.filter(o => o.pista === c.pista && !ids.has(o.id) && finClip(o) <= c.inicio + EPS).map(finClip);
+      tope = Math.min(tope, c.inicio - Math.max(0, ...fines));
+    }
+    return {tipo:"espacio", x0, movio:false, orig:new Map(mueven.map(c => [c.id, c.inicio])), tope,
+      primero:Math.min(...mueven.map(c => c.inicio)), sigs:[]};
+  }
+  function moverEspacio(ev){
+    const g = gesto; if(Math.abs(ev.clientX - g.x0) > 2) g.movio = true; if(!g.movio) return;
+    let dt = (ev.clientX - g.x0) / U.pps;
+    const a = iman(g.primero + dt, puntosIman(new Set(g.orig.keys()))); dt = a.t - g.primero; mostrarGuia(a.en);
+    dt = Math.max(Math.round(dt * P.fps) / P.fps, -g.tope);
+    for(const [id, t] of g.orig){ const c = clip(id); c.inicio = t + dt;
+      const e = pistasEl.querySelector(`.est-clip[data-id="${id}"]`); if(e) e.style.left = c.inicio * U.pps + "px"; }
+    $("#sel-info").textContent = "Espacio " + (dt >= 0 ? "+" : "−") + fmtT(Math.abs(dt)); pedirCuadro();
+  }
+  function moverFundido(ev){
+    const g = gesto, c = clip(g.id), o = g.orig.get(g.id), d = (ev.clientX - g.x0) / U.pps;
+    g.movio = true;
+    const cuadro = v => Math.round(v * P.fps) / P.fps;
+    if(g.lado === "entrada") c.fundido_entrada = cuadro(clamp(o.fundido_entrada + d, 0, c.duracion - (c.fundido_salida || 0)));
+    else c.fundido_salida = cuadro(clamp(o.fundido_salida - d, 0, c.duracion - (c.fundido_entrada || 0)));
+    const e = pistasEl.querySelector(`.est-clip[data-id="${c.id}"]`);
+    if(e){ e.outerHTML = htmlClip(c, planificarTransiciones()[c.id]);
+      const cv = pistasEl.querySelector(`canvas.onda[data-id="${c.id}"]`); if(cv) dibujarOnda(cv, c); }
+    $("#sel-info").textContent = (g.lado === "entrada" ? "Fundido de entrada " + fmtT(c.fundido_entrada) : "Fundido de salida " + fmtT(c.fundido_salida));
+    pedirCuadro();
+  }
+  // Cuchilla: la línea roja sigue al puntero (con el imán) para ver dónde caerá el corte
+  pistasEl.addEventListener("pointermove", ev => {
+    const l = $("#linea-corte"), carril = ev.target.closest(".est-pista__carril");
+    if(U.herr !== "cuchilla" || gesto || !carril){ l.style.display = "none"; return; }
+    const t = iman(Math.max(0, (ev.clientX - carril.getBoundingClientRect().left) / U.pps), puntosIman(new Set())).t;
+    l.style.display = "block"; l.style.left = (CABEZA() + t * U.pps) + "px";
+  });
+  pistasEl.addEventListener("pointerleave", () => { $("#linea-corte").style.display = "none"; });
   function banda(ev){
     const dx = Math.abs(ev.clientX - gesto.x0), dy = Math.abs(ev.clientY - gesto.y0);
     if(dx + dy > 4) gesto.movio = true;
@@ -1144,6 +1496,13 @@ function mostrarGuia(t){ const g = $("#guia-iman"); if(t === null){ g.style.disp
     const mover = e => irA((e.clientX - regla.getBoundingClientRect().left) / U.pps);
     mover(ev); regla.onpointermove = mover; regla.onpointerup = () => { regla.onpointermove = null; };
   });
+  // Doble clic en la regla, sobre una guía: nombrarla, cambiarle el tipo o quitarla
+  regla.addEventListener("dblclick", ev => {
+    const t = (ev.clientX - regla.getBoundingClientRect().left) / U.pps;
+    const i = P.marcadores.findIndex(m => Math.abs(m.t - t) * U.pps < 8);
+    if(i >= 0) editarGuia(i);
+    else if(U.zona && t >= U.zona.a && t <= U.zona.b){ U.zona = null; pintarLinea(); }
+  });
   // Soltar medios del banco sobre una pista.
   pistasEl.addEventListener("dragover", ev => { const c = ev.target.closest(".est-pista__carril"); if(!c) return;
     ev.preventDefault(); $$(".est-pista__carril.destino").forEach(e => e.classList.remove("destino")); c.classList.add("destino"); });
@@ -1152,9 +1511,12 @@ function mostrarGuia(t){ const g = $("#guia-iman"); if(t === null){ g.style.disp
     const c = ev.target.closest(".est-pista__carril"); $$(".est-pista__carril.destino").forEach(e => e.classList.remove("destino"));
     if(!c) return; ev.preventDefault();
     if((pista(c.parentElement.dataset.pista) || {}).bloqueada){ avisarBloqueo(); return; }
-    let d; try{ d = JSON.parse(ev.dataTransfer.getData("application/x-medio")); }catch(_){ return; }
     const t = Math.max(0, (ev.clientX - c.getBoundingClientRect().left) / U.pps);
-    agregarMedio(d.url, d.tipo, d.nombre, {pista:c.parentElement.dataset.pista, t:iman(t, puntosIman(new Set())).t});
+    const donde = {pista:c.parentElement.dataset.pista, t:iman(t, puntosIman(new Set())).t};
+    // Desde la Mediateca (el otro panel de Qillqa, 2026-12-16): sus ids, vueltos los medios de este banco.
+    if(window.EstudioBanco && EstudioBanco.traeMediateca(ev)){ ev.stopPropagation(); ponerDeMediateca(EstudioBanco.idsDe(ev), donde); return; }
+    let d; try{ d = JSON.parse(ev.dataTransfer.getData("application/x-medio")); }catch(_){ return; }
+    agregarMedio(d.url, d.tipo, d.nombre, donde);
   });
   pistasEl.addEventListener("dblclick", ev => {
     const n = ev.target.closest(".nombre"); if(!n) return;
@@ -1179,6 +1541,116 @@ function accionPista(ev, id){
   }
   sincronizar(U.t, U.reproduciendo); cambio();
 }
+/* Tiras del mezclador: V1, V2… y A1, A2… (las de texto no suenan) y el maestro. Fader en dB (−∞ a +6),
+   balance arriba, vúmetro de dos canales con retención del pico; clic en el vúmetro borra la marca de saturación. */
+function pintarMezclador(){
+  Mezcla.aplicarTodo();
+  const cont = $("#mezclador"); if(!cont || U.der !== "mezclador") return;
+  const ins = insignias();
+  const vs = P.pistas.filter(p => p.tipo === "video").reverse(), as = P.pistas.filter(p => p.tipo === "audio");
+  // solo se rehace si algo de las tiras cambió (pintarLinea corre a menudo; rehacerlas cortaría un arrastre del fader)
+  const firma = JSON.stringify([...vs, ...as].map(p => [p.id, ins[p.id], p.nombre, volPista(p), panPista(p), !!p.silencio, !!p.solo, enmudecida(p)]));
+  if(cont.dataset.firma === firma && cont.firstChild){ animarMezcla(); return; }
+  cont.dataset.firma = firma;
+  cont.innerHTML = [...vs, ...as].map(p => { const v = volPista(p), pan = panPista(p);
+    return `<div class="tira ${p.tipo}${enmudecida(p) ? " muda" : ""}" data-bus="${p.id}">
+      <div class="cab"><b class="insignia">${ins[p.id]}</b><span class="nombre" title="${esc(p.nombre || p.id)}">${esc(p.nombre || p.id)}</span></div>
+      <input type="range" class="paneo" min="-1" max="1" step="0.01" value="${pan}" title="Balance (doble clic: al centro)" aria-label="Balance de ${esc(p.nombre || p.id)}">
+      <span class="cifra cifra-pan">${fmtPan(pan)}</span>
+      <div class="cuerpo"><div class="caja-vu"><canvas class="vu" data-bus="${p.id}" title="Nivel (clic: borrar la marca de saturación)"></canvas></div>
+        <input type="range" class="fader" min="${DB_MIN}" max="6" step="0.5" value="${dbDeGanancia(v)}" title="Volumen de la pista (doble clic: 0 dB; rueda: ±1 dB)" aria-label="Volumen de ${esc(p.nombre || p.id)}"></div>
+      <span class="cifra cifra-db">${fmtDb(v)}</span>
+      <div class="botones">
+        <button class="est-boton est-boton--icono est-boton--sm ${p.silencio ? "on" : ""}" data-acc="silencio" title="${p.silencio ? "Activar" : "Silenciar"} la pista" aria-pressed="${!!p.silencio}">${icono(p.silencio ? "silencio" : "volumen", "ico--sm")}</button>
+        <button class="est-boton est-boton--icono est-boton--sm solo ${p.solo ? "on" : ""}" data-acc="solo" title="Solo: escuchar solo esta pista (y las demás en solo)" aria-pressed="${!!p.solo}">S</button>
+      </div></div>`; }).join("")
+    + `<div class="tira maestro" data-bus="maestro">
+      <div class="cab"><b class="insignia">M</b><span class="nombre">Maestro</span></div>
+      <div class="cuerpo"><div class="caja-vu"><canvas class="vu" data-bus="maestro" title="Nivel de salida (clic: borrar la marca de saturación)"></canvas></div></div>
+      <span class="cifra" title="Al exportar, la mezcla se nivela a −14 LUFS (sonoridad de redes)">−14 LUFS</span></div>`;
+  animarMezcla();
+}
+function medidorDe(id){ const b = id === "maestro" ? Mezcla.maestro : Mezcla.buses.get(id); return b && b.med; }
+const _muestras = new Float32Array(1024);
+function leerMedidor(m, ahora){
+  const dt = m.t ? Math.min(0.1, (ahora - m.t) / 1000) : 0; m.t = ahora;
+  for(let i = 0; i < 2; i++){
+    m.an[i].getFloatTimeDomainData(_muestras);
+    let pk = 0; for(let k = 0; k < _muestras.length; k++){ const a = Math.abs(_muestras[k]); if(a > pk) pk = a; }
+    const db = pk > 1e-6 ? 20 * Math.log10(pk) : -120;
+    m.nivel[i] = Math.max(db, m.nivel[i] - 24 * dt);              // cae 24 dB por segundo, como un vúmetro de picos
+    if(db >= m.ret[i] || ahora - m.tRet[i] > 1500){ m.ret[i] = Math.max(db, m.nivel[i]); m.tRet[i] = ahora; }
+    if(pk >= 0.999) m.sat = true;
+  }
+}
+const COLORES_VU = {};
+function dibujarVu(cv, m){
+  const r = window.devicePixelRatio || 1, w = Math.round(cv.clientWidth * r), h = Math.round(cv.clientHeight * r);
+  if(!w || !h) return;
+  if(cv.width !== w || cv.height !== h){ cv.width = w; cv.height = h; }
+  const g = cv.getContext("2d"), C = COLORES_VU;
+  if(!C.fondo) Object.assign(C, {fondo:css("--est-sup-4") || "#333", bien:css("--est-exito") || "#3a3", alto:css("--est-aviso") || "#ca3",
+    pico:css("--est-peligro") || "#c33", marca:css("--est-texto") || "#eee", raya:css("--est-borde-fuerte") || "#555"});
+  const y = db => h - clamp((db - DB_MIN) / -DB_MIN, 0, 1) * h;  // 0 dBFS arriba
+  const cap = Math.round(3 * r), ancho = (w - r) / 2;
+  g.clearRect(0, 0, w, h); g.fillStyle = C.fondo; g.fillRect(0, 0, w, h);
+  for(let i = 0; i < 2; i++){
+    const x = i * (ancho + r), n = m ? m.nivel[i] : -120, top = y(n);
+    // tramos: hasta −12 dB bien, de −12 a −3 alto, sobre −3 pico
+    for(const [a, b, col] of [[DB_MIN, -12, C.bien], [-12, -3, C.alto], [-3, 0, C.pico]]){
+      const y0 = Math.max(top, y(b)), y1 = y(a); if(y1 > y0){ g.fillStyle = col; g.fillRect(x, y0, ancho, y1 - y0); }
+    }
+    if(m && m.ret[i] > DB_MIN){ g.fillStyle = C.marca; g.fillRect(x, Math.max(0, y(m.ret[i]) - r), ancho, r); }
+  }
+  g.fillStyle = C.raya; for(const d of [-6, -12, -24, -48]) g.fillRect(0, y(d), w, Math.max(1, r * 0.5));
+  if(m && m.sat){ g.fillStyle = C.pico; g.fillRect(0, 0, w, cap); }
+}
+let rafMezcla = 0;
+function animarMezcla(){
+  if(rafMezcla) return;
+  const paso = () => {
+    rafMezcla = 0;
+    if(U.der !== "mezclador" || document.hidden) return;
+    const ahora = performance.now();
+    for(const cv of $$("#mezclador canvas.vu")){ const m = medidorDe(cv.dataset.bus); if(m) leerMedidor(m, ahora); dibujarVu(cv, m); }
+    rafMezcla = requestAnimationFrame(paso);
+  };
+  rafMezcla = requestAnimationFrame(paso);
+}
+document.addEventListener("visibilitychange", () => { if(!document.hidden) animarMezcla(); });
+(() => {
+  const cont = $("#mezclador");
+  const de = ev => { const t = ev.target.closest("[data-bus]"); return t && pista(t.dataset.bus); };
+  let rueda = 0;
+  const fijarVol = (p, tira, g) => { if(Math.abs(g - 1) < 1e-3) delete p.volumen; else p.volumen = Math.round(g * 1e4) / 1e4;
+    Mezcla.aplicar(p.id); tira.querySelector(".cifra-db").textContent = fmtDb(volPista(p)); };
+  const fijarPan = (p, tira, v) => { v = Math.abs(v) < 0.02 ? 0 : Math.round(v * 100) / 100; if(v) p.pan = v; else delete p.pan;
+    Mezcla.aplicar(p.id); tira.querySelector(".cifra-pan").textContent = fmtPan(v); };
+  cont.addEventListener("input", ev => { const p = de(ev); if(!p) return; const tira = ev.target.closest(".tira");
+    if(ev.target.classList.contains("fader")) fijarVol(p, tira, gananciaDeDb(+ev.target.value));
+    if(ev.target.classList.contains("paneo")) fijarPan(p, tira, +ev.target.value); });
+  cont.addEventListener("change", ev => { if(de(ev) && ev.target.matches(".fader,.paneo")) cambio({sinProps:true}); });
+  cont.addEventListener("dblclick", ev => { const p = de(ev); if(!p) return;
+    if(ev.target.classList.contains("fader")){ delete p.volumen; cambio({sinProps:true}); }
+    if(ev.target.classList.contains("paneo")){ delete p.pan; cambio({sinProps:true}); } });
+  cont.addEventListener("wheel", ev => { const p = de(ev); if(!p || !ev.target.classList.contains("fader")) return; ev.preventDefault();
+    const d = clamp(Math.round(dbDeGanancia(volPista(p))) + (ev.deltaY < 0 ? 1 : -1), DB_MIN, 6);
+    ev.target.value = d; fijarVol(p, ev.target.closest(".tira"), gananciaDeDb(d));
+    clearTimeout(rueda); rueda = setTimeout(() => cambio({sinProps:true}), 400); }, {passive:false});
+  cont.addEventListener("click", ev => {
+    const cv = ev.target.closest("canvas.vu"); if(cv){ const m = medidorDe(cv.dataset.bus); if(m) m.sat = false; return; }
+    const t = ev.target.closest(".tira[data-bus]"); if(t && t.dataset.bus !== "maestro") accionPista(ev, t.dataset.bus);
+  });
+})();
+function mostrarDer(cual, inicio){
+  U.der = cual;
+  $$("#pestanas-der .est-pestana").forEach(x => x.classList.toggle("on", x.dataset.p === cual));
+  $("#propiedades").classList.toggle("oculto", cual !== "propiedades"); $("#mezclador").classList.toggle("oculto", cual !== "mezclador");
+  if(cual === "mezclador"){ if(!inicio) audioCtx(); pintarMezclador(); }
+  if(inicio) return;
+  try{ const v = JSON.parse(localStorage.getItem("kuyuy_vista")) || {}; v.der = cual; localStorage.setItem("kuyuy_vista", JSON.stringify(v)); }catch(_){ }
+}
+$$("#pestanas-der .est-pestana").forEach(b => b.onclick = () => mostrarDer(b.dataset.p));
 function nuevaPista(tipo){
   const n = P.pistas.filter(p => p.tipo === tipo).length + 1;
   const id = tipo[0] + uid();
@@ -1208,7 +1680,7 @@ async function agregarMedio(url, tipo, nombre, donde){
   tipo = m.tipo;
   const pistaId = primeraPista(tipo, donde && donde.pista);
   const dur = tipo === "imagen" ? 5 : (m.dur || 5);
-  const t = libreDesde(pistaId, donde && donde.t != null ? donde.t : U.t, dur);
+  const t = colocar(pistaId, donde && donde.t != null ? donde.t : U.t, dur);
   const c = clipBase(tipo, {pista:pistaId, origen:url, nombre:m.nombre, inicio:t, duracion:dur});
   if(tipo === "imagen") c.kb = {ini:{escala:1, x:0, y:0}, fin:{escala:1.08, x:0, y:0}};   // Ken Burns suave por defecto
   P.clips.push(c); U.sel = new Set([c.id]);
@@ -1218,26 +1690,59 @@ async function agregarMedio(url, tipo, nombre, donde){
 }
 function interpolarKb(c, k){ const a = c.kb.ini, b = c.kb.fin || a;
   return {escala:a.escala + (b.escala - a.escala) * k, x:a.x + (b.x - a.x) * k, y:a.y + (b.y - a.y) * k}; }
+/* Parte un clip en el instante t (absoluto): el clip queda a la izquierda y devuelve la parte derecha, ya en el proyecto. */
+function partirEn(c, t){
+  const l = t - c.inicio, k = l / c.duracion;
+  const d = JSON.parse(JSON.stringify(c)); d.id = uid();
+  d.inicio = t; d.duracion = c.duracion - l; d.transicion = null; d.fundido_entrada = 0;
+  if(c.tipo !== "imagen" && c.tipo !== "texto") d.entrada = c.entrada + l * c.velocidad;
+  const medio = interpolarKb(c, k); c.kb.fin = medio; d.kb.ini = {...medio};
+  c.duracion = l; c.fundido_salida = 0;
+  if(c.tipo === "texto" && c.texto && c.texto.palabras && c.texto.palabras.length){
+    c.texto.palabras = c.texto.palabras.filter(p => p.i < l);
+    d.texto.palabras = d.texto.palabras.filter(p => p.i >= l).map(p => ({...p, i:p.i - l, f:p.f - l}));
+  }
+  P.clips.push(d); return d;
+}
+/* Deja vacío [a, b) en una pista: lo de dentro sale, lo que cruza un borde se parte. Devuelve los ids quitados
+   (quien llama libera sus elementos y limpia la selección: la copia de exportar la zona comparte ids con el proyecto). */
+function vaciarRango(pistaId, a, b){
+  const quitar = new Set();
+  for(const c of P.clips.filter(c => c.pista === pistaId && c.inicio < b - EPS && finClip(c) > a + EPS)){
+    const r = c.inicio < a - EPS ? partirEn(c, a) : c;
+    if(finClip(r) > b + EPS) partirEn(r, b);
+    quitar.add(r.id);
+  }
+  P.clips = P.clips.filter(c => !quitar.has(c.id));
+  return [...quitar];
+}
+/* Abre un hueco de `dur` en t: lo que cruza t se parte y todo lo que sigue en la pista se corre. */
+function abrirHueco(pistaId, t, dur){
+  for(const c of P.clips.filter(c => c.pista === pistaId && c.inicio < t - EPS && finClip(c) > t + EPS)) partirEn(c, t);
+  for(const c of P.clips) if(c.pista === pistaId && c.inicio >= t - EPS) c.inicio += dur;
+}
+/* Dónde cae lo que se suelta o se pega, según el modo (el selector de Kdenlive): Normal, en el primer hueco libre;
+   Insertar, en t y corre lo que sigue; Sobrescribir, en t y tapa lo que haya. */
+function colocar(pistaId, t, dur){
+  if(U.modo === "insertar"){ abrirHueco(pistaId, t, dur); return t; }
+  if(U.modo === "sobrescribir"){ vaciarRango(pistaId, t, t + dur).forEach(liberar); U.sel = new Set([...U.sel].filter(id => clip(id))); return t; }
+  return libreDesde(pistaId, t, dur);
+}
+/* Cuchilla: corta el clip del clic en t, o todos los que cruza t (Mayús). */
+function cortarEn(t, id){
+  t = Math.round(t * P.fps) / P.fps;
+  const corta = c => !bloqueado(c) && !(pista(c.pista) || {}).oculta && c.inicio < t - EPS && finClip(c) > t + EPS;
+  if(id && bloqueado(clip(id))){ avisarBloqueo(); return; }
+  const objetivo = id ? [clip(id)].filter(c => c && corta(c)) : P.clips.filter(corta);
+  if(!objetivo.length) return;
+  U.sel = new Set(objetivo.map(c => partirEn(c, t).id)); irA(t); cambio();
+}
 function dividir(){
   const t = U.t;
   let objetivo = P.clips.filter(c => U.sel.has(c.id) && !bloqueado(c) && c.inicio < t - EPS && finClip(c) > t + EPS);
   if(!objetivo.length) objetivo = P.clips.filter(c => !(pista(c.pista) || {}).oculta && !bloqueado(c) && c.inicio < t - EPS && finClip(c) > t + EPS);
   if(!objetivo.length){ toast("No hay clips bajo el cabezal"); return; }
-  const nuevos = [];
-  for(const c of objetivo){
-    const l = t - c.inicio, k = l / c.duracion;
-    const d = JSON.parse(JSON.stringify(c)); d.id = uid();
-    d.inicio = t; d.duracion = c.duracion - l; d.transicion = null; d.fundido_entrada = 0;
-    if(c.tipo !== "imagen" && c.tipo !== "texto") d.entrada = c.entrada + l * c.velocidad;
-    const medio = interpolarKb(c, k); c.kb.fin = medio; d.kb.ini = {...medio};
-    c.duracion = l; c.fundido_salida = 0;
-    if(c.tipo === "texto" && c.texto && c.texto.palabras && c.texto.palabras.length){
-      c.texto.palabras = c.texto.palabras.filter(p => p.i < l);
-      d.texto.palabras = d.texto.palabras.filter(p => p.i >= l).map(p => ({...p, i:p.i - l, f:p.f - l}));
-    }
-    P.clips.push(d); nuevos.push(d.id);
-  }
-  U.sel = new Set(nuevos); cambio();
+  U.sel = new Set(objetivo.map(c => partirEn(c, t).id)); cambio();
 }
 function borrar(ondulado){
   const libres = [...U.sel].filter(id => !bloqueado(clip(id)));
@@ -1267,7 +1772,7 @@ function pegar(){
     const d = JSON.parse(JSON.stringify(c)); delete d._rel; d.id = uid();
     if(!pista(d.pista) || pista(d.pista).bloqueada) d.pista = primeraPista(d.tipo);
     if(pista(d.pista).bloqueada){ avisarBloqueo(); continue; }
-    d.inicio = libreDesde(d.pista, U.t + c._rel, d.duracion);
+    d.inicio = colocar(d.pista, U.t + c._rel, d.duracion);
     P.clips.push(d); nuevos.push(d.id);
   }
   U.sel = new Set(nuevos); cambio();
@@ -1275,8 +1780,83 @@ function pegar(){
 function marcador(){
   const t = Math.round(U.t * P.fps) / P.fps;
   const i = P.marcadores.findIndex(m => Math.abs(m.t - t) < 1 / P.fps);
-  if(i >= 0) P.marcadores.splice(i, 1); else P.marcadores.push({t, nombre:""});
+  if(i >= 0) P.marcadores.splice(i, 1); else{ P.marcadores.push({t, nombre:"", cat:0}); toast("Guía en " + fmtT(t) + ": doble clic en la regla para nombrarla"); }
   P.marcadores.sort((a, b) => a.t - b.t); cambio();
+}
+/* Guías con nombre y tipo (las categorías de Kdenlive), en la regla y en la lista del panel Proyecto. */
+const TIPOS_GUIA = [["Guía", "--est-aviso"], ["Capítulo", "--est-acento-linea"], ["Por revisar", "--est-peligro"], ["Listo", "--est-exito"]];
+const colorGuia = m => css((TIPOS_GUIA[m.cat || 0] || TIPOS_GUIA[0])[1]);
+function editarGuia(i){
+  const m = P.marcadores[i]; if(!m) return;
+  abrirModal(`<h3>Guía en ${fmtT(m.t)}</h3>
+    <div class="est-fila"><label>Nombre</label><input type="text" id="g-nombre" maxlength="60" value="${esc(m.nombre || "")}" placeholder="Intro, entrevista, cierre…"></div>
+    <div class="est-fila"><label>Tipo</label><div class="est-segmentado" id="g-tipo">${TIPOS_GUIA.map(([n], k) =>
+      `<button data-k="${k}" class="${(m.cat || 0) === k ? "on" : ""}">${esc(n)}</button>`).join("")}</div></div>
+    <div class="pie-modal"><button class="est-boton" id="g-quitar">${icono("papelera")}Quitar</button><span class="est-empuje"></span>
+      <button class="est-boton" id="g-cancelar">Cancelar</button><button class="est-boton est-boton--primario" id="g-ok">Guardar</button></div>`);
+  let cat = m.cat || 0;
+  $$("#g-tipo button").forEach(b => b.onclick = () => { cat = +b.dataset.k; $$("#g-tipo button").forEach(x => x.classList.toggle("on", x === b)); });
+  const ok = () => { m.nombre = $("#g-nombre").value.trim(); m.cat = cat; cerrarModal(); cambio(); };
+  $("#g-ok").onclick = ok; $("#g-nombre").onkeydown = e => { if(e.key === "Enter") ok(); };
+  $("#g-cancelar").onclick = cerrarModal;
+  $("#g-quitar").onclick = () => { P.marcadores.splice(i, 1); cerrarModal(); cambio(); };
+  $("#g-nombre").focus();
+}
+function pintarGuias(){
+  const l = $("#lista-guias"); if(!l) return;
+  l.innerHTML = P.marcadores.length ? P.marcadores.map((m, i) => `<button class="est-boton est-boton--sm" data-g="${i}" title="Ir; doble clic para editar">
+    <i class="punto" style="background:${colorGuia(m)}"></i><span class="est-cifra">${fmtT(m.t)}</span>${esc(m.nombre || (TIPOS_GUIA[m.cat || 0] || TIPOS_GUIA[0])[0])}</button>`).join("")
+    : `<div class="vacio">Sin guías: <kbd>M</kbd> pone una en el cabezal.</div>`;
+  l.querySelectorAll("[data-g]").forEach(b => { b.onclick = () => irA(P.marcadores[+b.dataset.g].t, true); b.ondblclick = () => editarGuia(+b.dataset.g); });
+}
+/* Zona de entrada y salida (I y O, como en Kdenlive): Levantar deja el hueco, Extraer lo cierra; se puede exportar sola. */
+function fijarZona(lado){
+  const t = U.t, z = U.zona ? {...U.zona} : {a:0, b:Math.max(duracionTotal(), t)};
+  if(lado === "a"){ z.a = t; if(z.b <= t + EPS) z.b = duracionTotal() > t + EPS ? duracionTotal() : t + 1; }
+  else{ z.b = t; if(z.a >= t - EPS) z.a = 0; }
+  U.zona = z.b - z.a >= 1 / P.fps ? z : null; pintarLinea();
+}
+function pintarZona(){
+  const z = U.zona, l = $("#zona-linea");
+  $("#zona-herr").classList.toggle("on", !!z);
+  if(!z){ l.style.display = "none"; return; }
+  Object.assign(l.style, {display:"block", left:(CABEZA() + z.a * U.pps) + "px", width:((z.b - z.a) * U.pps) + "px"});
+  $("#zona-info").textContent = "Zona " + fmtT(z.a) + " a " + fmtT(z.b) + " (" + fmtT(z.b - z.a) + ")";
+}
+function quitarZona(extraer){
+  const z = U.zona; if(!z) return;
+  const quitados = P.pistas.filter(p => !p.bloqueada).flatMap(p => vaciarRango(p.id, z.a, z.b));
+  if(extraer){ const d = z.b - z.a;
+    for(const c of P.clips) if(!bloqueado(c) && c.inicio >= z.b - EPS) c.inicio = Math.max(0, c.inicio - d);
+    P.marcadores = P.marcadores.filter(m => m.t < z.a || m.t >= z.b).map(m => m.t >= z.b ? {...m, t:m.t - d} : m);
+    U.zona = null; U.t = z.a; }
+  quitados.forEach(liberar); U.sel = new Set([...U.sel].filter(id => clip(id)));
+  toast(extraer ? "Zona extraída: lo que seguía se corrió" : "Zona levantada: quedó el hueco"); cambio(); moverCabezal(true);
+}
+/* Una copia del proyecto con solo lo de la zona, desde cero: lo que viaja al exportar «solo la zona». */
+function proyectoDeZona(){
+  const z = U.zona, real = P; P = JSON.parse(JSON.stringify(real));
+  try{
+    for(const p of P.pistas){ vaciarRango(p.id, 0, z.a); vaciarRango(p.id, z.b, Infinity); }
+    for(const c of P.clips) c.inicio = Math.max(0, c.inicio - z.a);
+    P.marcadores = P.marcadores.filter(m => m.t >= z.a && m.t < z.b).map(m => ({...m, t:m.t - z.a}));
+    return P;
+  }finally{ P = real; }
+}
+function fijarHerr(h){
+  U.herr = h; $$("#herramientas button").forEach(b => b.classList.toggle("on", b.dataset.h === h));
+  $("#linea").classList.toggle("herr-cuchilla", h === "cuchilla"); $("#linea").classList.toggle("herr-espaciador", h === "espaciador");
+  if(h !== "cuchilla") $("#linea-corte").style.display = "none";
+  pintarEstado();
+}
+/* «83», «1:23», «1:23.5», «0:01:23:15» (con cuadros) o relativo: «+2», «-1,5». */
+function leerTiempo(s, actual){
+  s = String(s).trim().replace(",", ".").replace("−", "-");
+  const rel = /^[+-]/.test(s), signo = s[0] === "-" ? -1 : 1; if(rel) s = s.slice(1);
+  const partes = s.split(":").map(x => x === "" ? NaN : Number(x));
+  if(!partes.length || partes.some(n => !isFinite(n) || n < 0)) return null;
+  const seg = partes.length === 4 ? partes[0] * 3600 + partes[1] * 60 + partes[2] + partes[3] / P.fps : partes.reduce((a, n) => a * 60 + n, 0);
+  return rel ? Math.max(0, actual + signo * seg) : seg;
 }
 function puntoEdicion(dir){
   const pts = [...new Set([0, duracionTotal(), ...P.marcadores.map(m => m.t), ...P.clips.flatMap(c => [c.inicio, finClip(c)])])].sort((a, b) => a - b);
@@ -1290,12 +1870,13 @@ function puntoEdicion(dir){
 function obtener(o, ruta){ return ruta.split(".").reduce((a, k) => a == null ? a : a[k], o); }
 function fijar(o, ruta, v){ const ks = ruta.split("."); let a = o;
   for(const k of ks.slice(0, -1)){ if(a[k] == null || typeof a[k] !== "object") a[k] = {}; a = a[k]; } a[ks[ks.length - 1]] = v; }
-function deslizador(ruta, etiqueta, min, max, paso, fmt){
-  return `<div class="est-fila"><label>${etiqueta}</label><input type="range" data-k="${ruta}" min="${min}" max="${max}" step="${paso}"><output data-o="${ruta}" data-fmt="${fmt || ""}"></output></div>`;
+function deslizador(ruta, etiqueta, min, max, paso, fmt, def){
+  return `<div class="est-fila"><label>${etiqueta}</label><input type="range" data-k="${ruta}" min="${min}" max="${max}" step="${paso}"${def != null ? ` data-def="${def}"` : ""}><output data-o="${ruta}" data-fmt="${fmt || ""}"></output></div>`;
 }
 const FORMATOS = {
   pct:v => Math.round(v * 100) + " %", x:v => (+v).toFixed(2) + "×", s:v => (+v).toFixed(2) + " s",
   ent:v => String(Math.round(v)), pct100:v => Math.round(v) + " %", px:v => +v ? Math.round(v) + " px" : "auto",
+  grados:v => Math.round(v) + "°", signo:v => (v > 0 ? "+" : "") + Math.round(v), px0:v => Math.round(v) + " px",
 };
 function pintarPropiedades(){
   const cont = $("#propiedades");
@@ -1333,11 +1914,22 @@ function pintarPropiedades(){
       <div class="est-fila"><label>Color</label><select data-k="texto.color"><option value="">Por estilo</option><option value="texto">Papel</option><option value="acento">Acento (q'illu)</option><option value="marca">Marca (puka)</option><option value="fondo">Tinta</option><option value="texto_suave">Suave</option></select></div>
       <label class="est-fila"><input type="checkbox" data-k="texto.caja"> Caja de fondo</label>
       <div class="est-fila"><label>Alinear</label><select data-k="texto.alinear"><option value="">Por estilo</option><option value="izq">Izquierda</option><option value="centro">Centro</option><option value="der">Derecha</option></select></div>
-      ${deslizador("texto.x", "Horizontal", 0, 1, 0.005, "pct")}${deslizador("texto.y", "Vertical", 0, 1, 0.005, "pct")}</div>`);
+      ${deslizador("texto.x", "Horizontal", 0, 1, 0.005, "pct")}${deslizador("texto.y", "Vertical", 0, 1, 0.005, "pct")}</div>
+      <div class="est-seccion"><div class="est-seccion__titulo">Estilo del texto</div>
+      <div class="est-fila"><label>Color libre</label><input type="color" data-k="texto.color_hex" value="#ffffff"><button class="est-boton est-boton--sm" id="tx-sin-color" title="Volver al color del rol">Rol</button></div>
+      <div class="est-fila"><label>Fuente</label><select data-k="texto.fuente"><option value="">Por estilo</option><option value="titular">Titulares</option><option value="texto">Texto</option></select></div>
+      <label class="est-fila"><input type="checkbox" data-k="texto.cursiva"> Cursiva</label>
+      ${deslizador("texto.espaciado", "Espaciado", -10, 40, 1, "px0", 0)}
+      <div class="est-fila"><label>Trazo</label><input type="color" data-k="texto.trazo.color" value="#000000"></div>
+      ${deslizador("texto.trazo.ancho", "Grosor", 0, 30, 1, "px0", 0)}
+      <div class="est-fila"><label>Sombra</label><input type="color" data-k="texto.sombra.color" value="#000000"></div>
+      ${deslizador("texto.sombra.dist", "Distancia", 0, 30, 1, "px0", 0)}
+      ${t.caja ? `<div class="est-fila"><label>Caja</label><input type="color" data-k="texto.caja_color" value="#000000"></div>
+      ${deslizador("texto.caja_opacidad", "Opacidad", 0, 1, 0.01, "pct", 0.84)}` : ""}</div>`);
   }
   if(c.tipo === "video" || c.tipo === "audio"){
     partes.push(`<div class="est-seccion"><div class="est-seccion__titulo">Velocidad y audio</div>
-      ${deslizador("velocidad", "Velocidad", 0.25, 4, 0.05, "x")}
+      ${deslizador("velocidad", "Velocidad", 0.1, 10, 0.05, "x")}
       <div class="est-grupo" style="margin:-2px 0 8px 80px">${[0.5, 1, 1.5, 2].map(v => `<button class="est-chip" data-vel="${v}">${v}×</button>`).join("")}</div>
       ${deslizador("volumen", "Volumen", 0, 2, 0.01, "pct")}
       <label class="est-fila"><input type="checkbox" data-k="silencio"> Silenciar este clip</label>
@@ -1363,15 +1955,36 @@ function pintarPropiedades(){
         <button class="est-boton est-boton--sm est-boton--borde" id="kb-alejar">Alejar lento</button></div>
       <div class="est-nota" style="margin:8px 0 4px">Recorte del original</div>
       ${deslizador("recorte.x", "Izquierda", 0, 0.9, 0.005, "pct")}${deslizador("recorte.y", "Arriba", 0, 0.9, 0.005, "pct")}
-      ${deslizador("recorte.w", "Ancho", 0.1, 1, 0.005, "pct")}${deslizador("recorte.h", "Alto", 0.1, 1, 0.005, "pct")}</div>`);
+      ${deslizador("recorte.w", "Ancho", 0.1, 1, 0.005, "pct")}${deslizador("recorte.h", "Alto", 0.1, 1, 0.005, "pct")}</div>
+      <div class="est-seccion"><div class="est-seccion__titulo">Transformar</div>
+      <div class="est-grupo" style="margin-bottom:6px"><button class="est-boton est-boton--sm est-boton--borde" id="tf-girar" title="Girar 90° a la derecha">${icono("refrescar")}Girar 90°</button>
+        <label class="est-fila" style="margin:0"><input type="checkbox" data-k="espejo.h"> Reflejar</label>
+        <label class="est-fila" style="margin:0"><input type="checkbox" data-k="espejo.v"> Voltear</label></div>
+      ${deslizador("rotacion", "Rotación", -180, 180, 1, "grados", 0)}</div>
+      <div class="est-seccion"><div class="est-seccion__titulo">Color y efectos</div>
+      ${deslizador("ajustes.temp", "Temperatura", -100, 100, 1, "signo", 0)}${deslizador("ajustes.vin", "Viñeta", 0, 100, 1, "ent", 0)}
+      ${deslizador("efectos.desenfoque", "Desenfoque", 0, 100, 1, "ent", 0)}${deslizador("efectos.grano", "Grano", 0, 100, 1, "ent", 0)}</div>
+      ${c.tipo === "video" ? `<div class="est-seccion"><div class="est-seccion__titulo">Tiempo</div>
+      <label class="est-fila"><input type="checkbox" data-k="invertir"> Revertir (de atrás hacia adelante)</label>
+      <label class="est-fila"><input type="checkbox" data-k="congelar"> Congelar el cuadro de la entrada</label></div>` : ""}`);
+  }
+  if(c.tipo !== "audio"){
+    const opc = sel => `<option value="">Ninguna</option>` + ANIMACIONES.map(([v, t]) => `<option value="${v}"${v === sel ? " selected" : ""}>${t}</option>`).join("");
+    const an = c.anim || {};
+    partes.push(`<div class="est-seccion"><div class="est-seccion__titulo">Animación</div>
+      <div class="est-fila"><label>Entrada</label><select data-k="anim.entrada.tipo">${opc((an.entrada || {}).tipo)}</select></div>
+      ${an.entrada ? deslizador("anim.entrada.dur", "Dura", 0.1, 5, 0.05, "s", 0.5) : ""}
+      <div class="est-fila"><label>Salida</label><select data-k="anim.salida.tipo">${opc((an.salida || {}).tipo)}</select></div>
+      ${an.salida ? deslizador("anim.salida.dur", "Dura", 0.1, 5, 0.05, "s", 0.5) : ""}</div>`);
   }
   partes.push(`<div class="est-grupo"><button class="est-boton est-boton--borde" id="p-dividir">${icono("cortar")}Dividir</button>
     <button class="est-boton est-boton--borde" id="p-borrar">${icono("papelera")}Borrar</button></div>`);
   cont.innerHTML = partes.join("");
   // Enlazar controles con el clip
   cont.querySelectorAll("[data-k]").forEach(el => {
-    const ruta = el.dataset.k, v = obtener(c, ruta);
+    const ruta = el.dataset.k, v = obtener(c, ruta) ?? (el.dataset.def !== undefined ? +el.dataset.def : undefined);
     if(el.type === "checkbox") el.checked = el.dataset.bool ? v === el.dataset.bool : !!v;
+    else if(el.type === "color"){ if(hexOk(v)) el.value = v; }
     else el.value = (el.dataset.num !== undefined && typeof v === "number") ? +v.toFixed(3) : (v ?? "");
     const salida = cont.querySelector(`[data-o="${ruta}"]`);
     const pintarSalida = () => { if(salida) salida.textContent = (FORMATOS[salida.dataset.fmt] || String)(el.value);
@@ -1383,6 +1996,9 @@ function pintarPropiedades(){
     el.addEventListener("change", () => { aplicarPropiedad(c, ruta, leer()); cambio({sinProps:el.type === "range" || el.type === "text" || el.type === "number"}); if(ruta === "texto.estilo") pintarPropiedades(); });
   });
   cont.querySelectorAll("[data-vel]").forEach(b => b.onclick = () => { aplicarPropiedad(c, "velocidad", +b.dataset.vel); cambio(); });
+  if($("#tf-girar")) $("#tf-girar").onclick = () => { c.giro = (giroDe(c) + 90) % 360; cambio(); };
+  if($("#tx-sin-color")) $("#tx-sin-color").onclick = () => { delete c.texto.color_hex; cambio(); };
+  cont.querySelectorAll('[data-k^="anim."][data-k$=".tipo"]').forEach(el => el.addEventListener("change", () => pintarPropiedades()));
   const tr = $("#tr-tipo"); if(tr) tr.onchange = () => { c.transicion = tr.value ? {tipo:tr.value, dur:(c.transicion || {}).dur || 0.5} : null; cambio(); };
   const tc = $("#txt-contenido");
   if(tc){ const aplicar = () => editarTexto(c, tc.value); tc.oninput = () => { aplicar(); pedirCuadro(); actualizarClipDom(c); }; tc.onchange = () => { aplicar(); cambio({sinProps:true}); }; }
@@ -1403,7 +2019,7 @@ function opcionesTransicion(sel){
 function aplicarPropiedad(c, ruta, v){
   if(ruta === "velocidad"){
     // Como en CapCut: cambiar la velocidad conserva el tramo del original y cambia la duración en la línea.
-    const vel = clamp(+v || 1, 0.25, 4), tramo = c.duracion * c.velocidad, m = MED[c.origen] || {};
+    const vel = clamp(+v || 1, 0.1, 10), tramo = c.duracion * c.velocidad, m = MED[c.origen] || {};
     c.velocidad = vel; c.duracion = Math.max(1 / P.fps, tramo / vel);
     if(m.dur) c.duracion = Math.min(c.duracion, (m.dur - c.entrada) / vel);
     return;
@@ -1412,6 +2028,11 @@ function aplicarPropiedad(c, ruta, v){
     if((c.tipo === "video" || c.tipo === "audio") && m.dur) d = Math.min(d, (m.dur - c.entrada) / c.velocidad); c.duracion = d; return; }
   if(ruta === "inicio"){ c.inicio = Math.max(0, +v || 0); return; }
   if(ruta === "texto.tam" && !(+v)) v = 0;
+  const ma = /^anim\.(entrada|salida)\.tipo$/.exec(ruta);
+  if(ma){ c.anim = c.anim || {};
+    if(!v) delete c.anim[ma[1]]; else c.anim[ma[1]] = {tipo:v, dur:clamp((c.anim[ma[1]] || {}).dur || 0.5, 0.1, Math.max(0.1, Math.min(5, c.duracion)))};
+    if(!c.anim.entrada && !c.anim.salida) delete c.anim;
+    return; }
   fijar(c, ruta, v);
 }
 function editarTexto(c, valor){
@@ -1430,7 +2051,7 @@ function actualizarClipDom(c){
 }
 
 /* ---------------- Paneles: banco ---------------- */
-let filtroMedio = "videos";
+let filtroMedio = "videos", carpetaMedio = "";
 function miniatura(url){ return url.replace(/\/banco\//, "/miniatura/"); }
 /* El banco es la Mediateca (lo que ella muestra en «Todas», fotos y videos, por día y en su orden) y, al final, lo propio
    del editor. estudio-banco.js pone la búsqueda, los días y el pintado por partes; sin él (servidor viejo), la lista plana. */
@@ -1441,7 +2062,12 @@ function pintarBanco(){
   const q = ($("#buscar-medio").value || "").trim();
   const todo = BANCO[filtroMedio] || [];
   todo.forEach((m, i) => { m.__i = i; });
-  const lista = todo.filter(m => BancoEB.coincide(m, q));
+  // Los filtros de la Mediateca (2026-12-16): Mediateca, la marca por categoría (Logotipos, Marcos…) y lo del editor.
+  if(BancoEB.filtros) BancoEB.filtros($("#filtros-carpeta"), todo, carpetaMedio, c => { carpetaMedio = c; pintarBanco(); });
+  // «Favoritas» (2026-12-16) es un filtro más: las de corazón, de la galería del celular.
+  const enFiltro = BancoEB.enFiltro || ((m, c) => !c || (m.carpeta || "General") === c);
+  if(carpetaMedio && !todo.some(m => enFiltro(m, carpetaMedio))) carpetaMedio = "";
+  const lista = todo.filter(m => enFiltro(m, carpetaMedio) && BancoEB.coincide(m, q));
   const tipo = {videos:"video", imagenes:"imagen", audios:"audio"}[filtroMedio];
   // Un video de la Mediateca muestra su póster (la miniatura que ella ya tiene); uno propio, su fotograma al verse.
   const obs = new IntersectionObserver(ents => ents.forEach(e => { if(e.isIntersecting){ const v = e.target;
@@ -1449,7 +2075,7 @@ function pintarBanco(){
   const nombre = m => m.mediateca ? (m.mediateca.titulo || m.name.split(" / ").pop()) : m.name;
   BancoEB.pintar($("#lista-medios"), BancoEB.agrupar(lista), {
     celda: m => `<div class="medio" draggable="true" data-i="${m.__i}" title="${esc(BancoEB.titulo(m))}${m.credito ? " · " + esc(m.credito) : ""}">
-      ${tipo === "imagen" || (tipo === "video" && m.mediateca) ? `<img loading="lazy" decoding="async" src="${esc(m.miniatura || miniatura(m.url))}" alt="">`
+      ${tipo === "imagen" || (tipo === "video" && m.mediateca) ? `<img loading="lazy" decoding="async"${BancoEB.esMarca && BancoEB.esMarca(m) ? ' class="est-banco-marca"' : ""} src="${esc(m.miniatura || (BancoEB.miniatura || miniatura)(m.url))}" alt="">` + (BancoEB.corazon ? BancoEB.corazon(m) : "")
         + (tipo === "video" ? `<span class="est-banco-video" style="top:4px;bottom:auto">${icono("video", "ico--sm")}</span>` : "")
         : tipo === "video" ? `<video muted preload="none" data-src="${esc(m.url)}#t=0.5"></video><div class="ico-tipo">${icono("video")}</div>`
         : `<div class="ico-tipo">${icono("musica")}</div>`}
@@ -1464,6 +2090,16 @@ function pintarBanco(){
     })});
 }
 $("#buscar-medio").oninput = pintarBanco;
+/* Lo arrastrado desde la Mediateca: soltado en una pista va a ese punto (arriba, en el soltar de las pistas); en
+   cualquier otro lugar del editor, al cabezal, uno detrás de otro. Los mismos archivos enlazados, sin copia. */
+async function ponerDeMediateca(ids, donde){
+  const todos = () => [...(BANCO.videos || []), ...(BANCO.imagenes || [])];
+  let r = BancoEB.deMediateca(ids, todos());
+  if(r.faltan){ await cargarBanco(); r = BancoEB.deMediateca(ids, todos()); }
+  if(!r.items.length){ toast("Eso no se pone en el video (un documento)"); return; }
+  for(const m of r.items) await agregarMedio(m.url, BancoEB.esVideo(m) ? "video" : "imagen", m.name, donde);
+}
+if(BancoEB.recibir) BancoEB.recibir(document.body, () => [], (_items, _e, _f, ids) => ponerDeMediateca(ids));
 $$("#filtro-medio button").forEach(b => b.onclick = () => { filtroMedio = b.dataset.f;
   $$("#filtro-medio button").forEach(x => x.classList.toggle("on", x === b)); pintarBanco(); });
 $("#b-refrescar").onclick = cargarBanco;
@@ -1609,7 +2245,19 @@ function pintarProyecto(){
   $("#pr-nombre").value = P.nombre || ""; $("#pr-res").value = String(P.res || 1080); $("#pr-fps").value = String(P.fps);
   $("#pr-tam").textContent = P.ancho + " × " + P.alto;
   $("#nombre-proyecto").textContent = P.nombre || "Sin título";
+  const f = P.fondo || {};
+  $("#pr-fondo").value = f.tipo || "negro"; $("#pr-fondo-color").value = hexOk(f.color) ? f.color : "#000000";
+  $("#pr-fondo-color").style.display = f.tipo === "color" ? "" : "none";
+  $("#pr-fondo-fila-int").style.display = f.tipo === "desenfoque" ? "" : "none";
+  $("#pr-fondo-int").value = f.intensidad ?? 0.5;
 }
+/* El fondo del cuadro (como «Fondo» de CapCut): negro, un color o el mismo video desenfocado detrás. */
+function fijarFondo(cambios){ P.fondo = Object.assign({tipo:"negro", color:"#000000", intensidad:0.5}, P.fondo || {}, cambios);
+  if(P.fondo.tipo === "negro") delete P.fondo; pintarProyecto(); cambio({sinProps:true}); }
+$("#pr-fondo").onchange = ev => fijarFondo({tipo:ev.target.value});
+$("#pr-fondo-color").onchange = ev => fijarFondo({color:ev.target.value});
+$("#pr-fondo-int").oninput = ev => { if(P.fondo){ P.fondo.intensidad = +ev.target.value; Cuadros.vaciar(); pedirCuadro(); } };
+$("#pr-fondo-int").onchange = ev => fijarFondo({intensidad:+ev.target.value});
 $("#pr-nombre").onchange = ev => { P.nombre = ev.target.value.trim(); pintarProyecto(); cambio(); };
 $("#pr-res").onchange = ev => { aplicarAspecto(P.aspecto, +ev.target.value); pintarProyecto(); ajustarVisor(); cambio(); };
 $("#pr-fps").onchange = ev => { P.fps = +ev.target.value; cambio(); };
@@ -1624,7 +2272,9 @@ $$("#pestanas-izq .est-pestana").forEach(b => b.onclick = () => {
 function pintarEstado(){
   $("#est-formato").innerHTML = `<b>${P.ancho}×${P.alto}</b> · ${P.fps} cuadros/s`;
   $("#est-duracion").innerHTML = `Duración <b>${fmtT(duracionTotal())}</b>`;
-  $("#est-herr").textContent = (VCFG.ffmpeg ? "ffmpeg listo" : "sin ffmpeg") + " · " + (VCFG.whisper ? "Whisper listo" : "sin Whisper");
+  const NOMBRE_HERR = {sel:"Selección", cuchilla:"Cuchilla", espaciador:"Espaciador"};
+  const NOMBRE_MODO = {normal:"Normal", insertar:"Insertar", sobrescribir:"Sobrescribir"};
+  $("#est-herr").textContent = NOMBRE_HERR[U.herr] + " · " + NOMBRE_MODO[U.modo] + " · " + (VCFG.ffmpeg ? "ffmpeg listo" : "sin ffmpeg") + " · " + (VCFG.whisper ? "Whisper listo" : "sin Whisper");
 }
 function refrescarTodo(){ pintarAspectos(); pintarProyecto(); ajustarVisor(); pintarLinea(); pintarPropiedades(); pintarMarca(); pintarEstado();
   for(const c of P.clips) if(c.origen) sondear(c.origen).then(() => { if(c.tipo !== "imagen") onda(c.origen); pedirCuadro(); }); }
@@ -1690,6 +2340,7 @@ $("#b-exportar").onclick = () => {
     <div class="est-fila"><label>Red</label><select id="x-red"><option value="">Sin límite</option>${redes.map(([k, r]) => `<option value="${k}">${esc(r.nombre)} (hasta ${r.max_s} s)</option>`).join("")}</select></div>
     <div class="est-fila"><label>Canal</label><select id="x-canal">${canales.map(c => `<option value="${c}" ${c === cs ? "selected" : ""}>${c}</option>`).join("")}</select></div>
     <div class="est-fila"><label>Calidad</label><select id="x-calidad"><option value="alta">Alta (más lento)</option><option value="rapida">Rápida</option></select></div>
+    ${U.zona ? `<label class="est-fila"><input type="checkbox" id="x-zona" checked> Solo la zona: ${fmtT(U.zona.a)} a ${fmtT(U.zona.b)} (${fmtT(U.zona.b - U.zona.a)})</label>` : ""}
     <label class="est-fila"><input type="checkbox" id="x-lufs" checked> Sonoridad a ${(VCFG.sonoridad || {}).lufs ?? -14} LUFS (como los cortes de shorts.py)</label>
     <div id="x-avisos"></div>
     <div class="barra-progreso oculto" id="x-barra" style="margin-top:10px"><i></i></div>
@@ -1714,23 +2365,49 @@ $("#b-exportar").onclick = () => {
   $("#x-ir").onclick = async () => {
     const op = {nombre:($("#x-nombre").value || "video").trim(), canal:$("#x-canal").value, calidad:$("#x-calidad").value, normalizar:$("#x-lufs").checked};
     $("#x-ir").disabled = true; $("#modal").dataset.ocupado = "1"; $("#x-barra").classList.remove("oculto");
-    try{ donde === "servidor" ? await exportarServidor(op) : await exportarNavegador(op); }
+    const proyecto = U.zona && $("#x-zona") && $("#x-zona").checked ? proyectoDeZona() : P;
+    op.duracion = Math.max(0, ...proyecto.clips.map(finClip));
+    try{ donde === "servidor" ? await exportarServidor(op, proyecto) : await exportarNavegador(op, proyecto); }
     catch(e){ $("#x-estado").textContent = "No se pudo exportar: " + e.message; }
     delete $("#modal").dataset.ocupado; $("#x-ir").disabled = false;
   };
 };
 function progreso(frac, texto){ $("#x-barra").firstElementChild.style.width = Math.round(clamp(frac, 0, 1) * 100) + "%"; if(texto) $("#x-estado").textContent = texto; }
-async function exportarServidor(op){
+async function exportarServidor(op, proyecto = P){
   progreso(0.01, "Enviando el proyecto…");
-  const r = await jpost("/api/exportar-proyecto-video", {proyecto:P, ...op});
+  const r = await jpost("/api/exportar-proyecto-video", {proyecto, ...op});
   const fin = await esperarTrabajo(r.trabajo, t => progreso(t.progreso || 0,
     t.cola ? "En cola: hay otro video componiéndose…" : "Componiendo con ffmpeg… " + Math.round((t.progreso || 0) * 100) + " %"));
   progreso(1, "Listo: " + fin.archivo);
   $("#x-resultado").innerHTML = `<div class="est-caja-exito" style="margin-top:8px">${icono("exito")}<span>Guardado en prensa/redes (${esc(op.canal)}).
     <a class="est-boton est-boton--sm est-boton--borde" href="${esc(fin.url)}" target="_blank" rel="noopener">${icono("vista-previa")}Ver</a>
     <a class="est-boton est-boton--sm est-boton--borde" href="${esc(fin.url)}" download="${esc(fin.archivo)}">${icono("descargar")}Descargar</a>
+    <button class="est-boton est-boton--sm est-boton--borde" id="x-compartir">${icono("subir")}Compartir</button>
     <span id="x-fototeca"></span></span></div>`;
-  ofrecerFototeca({trabajo:r.trabajo, url:fin.url, archivo:fin.archivo}, op);
+  const hecho = {trabajo:r.trabajo, url:fin.url, archivo:fin.archivo};
+  $("#x-compartir").onclick = () => compartirVideo(fetch(fin.url).then(x => { if(!x.ok) throw new Error("HTTP " + x.status); return x.blob(); }), hecho, op);
+  ofrecerFototeca(hecho, op);
+}
+/* «Compartir» (2026-12-21, Edison): la red elegida queda como etiqueta del video en la Mediateca. */
+function compartirVideo(blob, hecho, op){
+  EstudioCompartir.abrir({que:"el video", archivos:Promise.resolve(blob).then(b => [new File([b], hecho.archivo, {type:"video/mp4"})]), alElegir:async red => {
+    if(!hecho.url){   // compuesto en el navegador: primero al banco, de donde lo toma la Mediateca
+      const s = await fetch(api("/api/subir"), {method:"POST", headers:{"X-Nombre":encodeURIComponent(hecho.archivo), "Content-Type":"video/mp4"}, body:await blob});
+      const d = await s.json(); if(!d.ok) throw new Error(d.error); hecho.url = d.url;
+    }
+    await videoAFototeca(hecho, op, red);
+    toast(`En la Mediateca con la etiqueta ${EstudioCompartir.nombre(red)}`);
+  }});
+}
+async function videoAFototeca(hecho, op, compartida = ""){
+  const titulo = (P.nombre || op.nombre || hecho.archivo || "Video").replace(/^video-/, "");
+  const r = await fetch(api("/api/fototeca-video"), {method:"POST", headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({trabajo:hecho.trabajo || null, url:hecho.url || null, archivo:hecho.archivo || null, titulo,
+      duracion:+(op.duracion ?? duracionTotal()).toFixed(2), ancho:P.ancho, alto:P.alto, canal:op.canal || null, compartida})});
+  if(r.status === 404 || r.status === 405 || r.status === 501) return null;
+  const d = await r.json().catch(() => ({}));
+  if(!r.ok || d.ok === false) throw new Error(d.error || d.detail || ("HTTP " + r.status));
+  return d;
 }
 /* «Guardar en la Fototeca»: solo si el estudio está integrado a Qillqa (/api/health trae fototeca:true, lo añade
    su proxy). Contrato en servidor/README.md §Fototeca: POST api/fototeca-video {trabajo, url, archivo, titulo,
@@ -1739,26 +2416,20 @@ async function ofrecerFototeca(hecho, op){
   let salud = {};
   try{ salud = await jget("/api/health"); }catch(_){ }
   const lugar = $("#x-fototeca"); if(!lugar || salud.fototeca !== true) return;
-  lugar.innerHTML = `<button class="est-boton est-boton--sm est-boton--borde" id="x-a-fototeca">${icono("subir")}Guardar en la Fototeca</button>`;
+  lugar.innerHTML = `<button class="est-boton est-boton--sm est-boton--borde" id="x-a-fototeca">${icono("guardar")}Guardar en la Mediateca</button>`;
   $("#x-a-fototeca").onclick = async () => {
     const b = $("#x-a-fototeca"); b.disabled = true;
-    const titulo = (P.nombre || op.nombre || hecho.archivo || "Video").replace(/^video-/, "");
     try{
-      const r = await fetch(api("/api/fototeca-video"), {method:"POST", headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({trabajo:hecho.trabajo || null, url:hecho.url || null, archivo:hecho.archivo || null, titulo,
-          duracion:+duracionTotal().toFixed(2), ancho:P.ancho, alto:P.alto, canal:op.canal || null})});
-      if(r.status === 404 || r.status === 405 || r.status === 501){
-        lugar.innerHTML = `<span class="est-nota">La Fototeca todavía no recibe videos desde el estudio; quedó guardado en prensa/redes.</span>`; return; }
-      const d = await r.json().catch(() => ({}));
-      if(!r.ok || d.ok === false) throw new Error(d.error || d.detail || ("HTTP " + r.status));
-      lugar.innerHTML = `<span class="est-nota">${icono("exito", "ico--sm")}En la Fototeca${d.numero ? " (n.º " + esc(d.numero) + ")" : ""}.</span>`;
-    }catch(e){ b.disabled = false; toast("No se pudo guardar en la Fototeca: " + e.message); }
+      const d = await videoAFototeca(hecho, op);
+      if(!d){ lugar.innerHTML = `<span class="est-nota">La Mediateca todavía no recibe videos desde el estudio; quedó guardado en prensa/redes.</span>`; return; }
+      lugar.innerHTML = `<span class="est-nota">${icono("exito", "ico--sm")}En la Mediateca${d.numero ? " (n.º " + esc(d.numero) + ")" : ""}.</span>`;
+    }catch(e){ b.disabled = false; toast("No se pudo guardar en la Mediateca: " + e.message); }
   };
 }
 let FFW = null;   // ffmpeg.wasm ya cargado (se reutiliza entre exportaciones)
-async function exportarNavegador(op){
+async function exportarNavegador(op, proyecto = P){
   progreso(0.01, "Preparando el plan…");
-  const plan = await jpost("/api/plan-video", {proyecto:P, normalizar:op.normalizar});
+  const plan = await jpost("/api/plan-video", {proyecto, normalizar:op.normalizar});
   const abs = p => new URL(api(p), location.href).href;
   if(!FFW){
     progreso(0.02, "Cargando ffmpeg.wasm (31 MB, solo la primera vez)…");
@@ -1791,8 +2462,10 @@ async function exportarNavegador(op){
     progreso(1, "Listo en el navegador (" + (blob.size / 1048576).toFixed(1) + " MB).");
     $("#x-resultado").innerHTML = `<div class="est-caja-exito" style="margin-top:8px">${icono("exito")}<span>
       <a class="est-boton est-boton--sm est-boton--borde" href="${url}" download="${esc(archivo)}">${icono("descargar")}Descargar</a>
+      <button class="est-boton est-boton--sm est-boton--borde" id="x-compartir">${icono("subir")}Compartir</button>
       <button class="est-boton est-boton--sm est-boton--borde" id="x-al-banco">${icono("subir")}Guardar en el banco</button>
       <span id="x-fototeca"></span></span></div>`;
+    $("#x-compartir").onclick = () => compartirVideo(blob, {archivo}, op);
     $("#x-al-banco").onclick = async () => {
       try{ const r = await fetch(api("/api/subir"), {method:"POST", headers:{"X-Nombre":encodeURIComponent(archivo), "Content-Type":"video/mp4"}, body:blob});
         const d = await r.json(); if(!d.ok) throw new Error(d.error); toast("Guardado en el banco (subidas)"); cargarBanco();
@@ -1833,7 +2506,12 @@ document.addEventListener("keydown", ev => {
   if(ev.key === "-" || ev.key === "_"){ hecho(); zoomA(U.pps / 1.25); return; }
   if(k === "z"){ hecho(); ajustarZoom(); return; }
   if(k === "r"){ hecho(); alternarOndulado(); return; }
-  if(ev.key === "Escape"){ U.sel = new Set(); pintarLinea(); pintarPropiedades(); pedirCuadro(); }
+  if(k === "v"){ hecho(); fijarHerr("sel"); return; }
+  if(k === "c"){ hecho(); fijarHerr("cuchilla"); return; }
+  if(k === "b"){ hecho(); fijarHerr("espaciador"); return; }
+  if(k === "i"){ hecho(); fijarZona("a"); return; }
+  if(k === "o"){ hecho(); fijarZona("b"); return; }
+  if(ev.key === "Escape"){ if(U.herr !== "sel") fijarHerr("sel"); U.sel = new Set(); pintarLinea(); pintarPropiedades(); pedirCuadro(); }
 });
 function alternarOndulado(){ U.ondulado = !U.ondulado; $("#b-ondulado").classList.toggle("on", U.ondulado);
   $("#b-ondulado").setAttribute("aria-pressed", U.ondulado); toast(U.ondulado ? "Modo ondulado: recortar o borrar mueve lo que sigue" : "Modo normal"); }
@@ -1849,6 +2527,29 @@ $("#b-borrar").onclick = ev => borrar(ev.shiftKey);
 $("#b-marcador").onclick = marcador;
 $("#b-iman").onclick = () => { U.iman = !U.iman; $("#b-iman").classList.toggle("on", U.iman); $("#b-iman").setAttribute("aria-pressed", U.iman); };
 $("#b-ondulado").onclick = alternarOndulado;
+$$("#herramientas button").forEach(b => b.onclick = () => fijarHerr(b.dataset.h));
+$("#modo-edicion").onchange = ev => { U.modo = ev.target.value; pintarEstado();
+  toast({normal:"Normal: lo nuevo va al primer hueco libre", insertar:"Insertar: lo nuevo entra en el punto y corre lo que sigue",
+    sobrescribir:"Sobrescribir: lo nuevo tapa lo que haya en ese tramo"}[U.modo]); };
+$("#b-levantar").onclick = () => quitarZona(false);
+$("#b-extraer").onclick = () => quitarZona(true);
+$("#b-sin-zona").onclick = () => { U.zona = null; pintarLinea(); };
+const vistaLinea = () => { $("#b-ver-minis").classList.toggle("on", U.verMinis); $("#b-ver-ondas").classList.toggle("on", U.verOndas);
+  $("#b-ver-minis").setAttribute("aria-pressed", U.verMinis); $("#b-ver-ondas").setAttribute("aria-pressed", U.verOndas);
+  try{ localStorage.setItem("kuyuy_vista", JSON.stringify({minis:U.verMinis, ondas:U.verOndas, der:U.der})); }catch(_){ } };
+$("#b-ver-minis").onclick = () => { U.verMinis = !U.verMinis; vistaLinea(); pintarLinea(); };
+$("#b-ver-ondas").onclick = () => { U.verOndas = !U.verOndas; vistaLinea(); pintarLinea(); };
+vistaLinea(); mostrarDer(U.der, true);
+$("#tc").onclick = () => {
+  if($("#tc input")) return; pausar();
+  const inp = document.createElement("input"); inp.className = "est-campo"; inp.value = fmtT(U.t, P.fps);
+  $("#tc").replaceChildren(inp); inp.focus(); inp.select();
+  const fin = ir => { inp.onblur = null;
+    if(ir){ const t = leerTiempo(inp.value, U.t); if(t === null) toast("Escribe un tiempo: 83 · 1:23 · 1:23.5 · +2 · -1,5"); else irA(t, true); }
+    pintarTc(); };
+  inp.onkeydown = e => { e.stopPropagation(); if(e.key === "Enter") fin(true); if(e.key === "Escape") fin(false); };
+  inp.onblur = () => fin(true);
+};
 $("#b-acercar").onclick = () => zoomA(U.pps * 1.25);
 $("#b-alejar").onclick = () => zoomA(U.pps / 1.25);
 $("#b-ajustar").onclick = ajustarZoom;
@@ -1874,6 +2575,9 @@ window.addEventListener("beforeunload", () => {
   await cargarConfig();
   pintarIdiomas();
   await cargarBanco();
+  // Lo que el celular sube a la Mediateca (sus favoritas) aparece solo, sin «Refrescar» y sin mover el panel.
+  if(BancoEB.vigilar)
+    BancoEB.vigilar(api("/api/media-firma"), api("/api/media"), () => BancoEB.conservando($("#lista-medios"), cargarBanco));
   // Autoguardado: se recupera el último proyecto (está en el almacén durable del servidor).
   try{
     const a = await jget("/api/almacen"); const g = (a.claves || {})[CLAVE_AUTO];
@@ -1894,5 +2598,6 @@ window.addEventListener("beforeunload", () => {
   Guardado.estado(P.clips.length ? "Proyecto recuperado" : "Sin cambios");
 })();
 </script>
+<script src="video-movil.js"></script><!-- la cara de celular: ≤ 760 px -->
 </body>
 </html>
